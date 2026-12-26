@@ -32,7 +32,18 @@ const { lang = 'en' } = Astro.props;
     </main>
     <Footer />
     <script>
+      function applyTheme() {
+        var theme = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (theme === 'dark' || (!theme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
       function initThemeToggle() {
+        applyTheme();
         var toggles = document.querySelectorAll('[data-theme-toggle]');
         function updateIcons() {
           var isDark = document.documentElement.classList.contains('dark');
@@ -52,6 +63,15 @@ const { lang = 'en' } = Astro.props;
           });
         });
       }
+
+      document.addEventListener('astro:before-swap', function (ev) {
+        var theme = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (theme === 'dark' || (!theme && prefersDark)) {
+          (ev as any).newDocument.documentElement.classList.add('dark');
+        }
+      });
+
       initThemeToggle();
       document.addEventListener('astro:after-swap', initThemeToggle);
     </script>
