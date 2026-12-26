@@ -745,84 +745,128 @@ export const projects: Project[] = [
   {
     slug: 'cinnabar-app',
     summary: {
-      problem: 'Zi Wei Dou Shu charts require expert knowledge to cast and interpret, putting a thousand-year-old tradition out of reach for most people.',
-      role: 'Co-founded the product, responsible for architecture design, backend development, and AI integration.',
-      result: 'Shipped to the App Store with chart casting, daily signs, AI-powered readings, chart comparison, and bilingual support.',
+      problem: "Make a thousand-year-old Chinese astrology system accessible without an expert.",
+      role: "Co-founded the product, responsible for architecture, backend, and AI integration.",
+      result: "Shipped to the App Store with chart casting, AI readings, and bilingual support.",
     },
     title: 'Cinnabar',
     company: 'Duftee',
     description:
-      'A Zi Wei Dou Shu (紫微斗数) app that casts your chart from your birth date, time and city, then explains every palace and star in everyday words — with AI-powered readings for love, career, money and the year ahead.',
+      'A Zi Wei Dou Shu (紫微斗数) iOS app that casts your Purple Star astrology chart and explains every palace and star in everyday words — with AI-powered readings for love, career, money and the year ahead.',
     problem:
-      'Zi Wei Dou Shu (Purple Star Astrology) is a traditional Chinese astrology system with over a thousand years of history. Reading a chart has always needed an expert — the system involves 14 major stars placed across 12 palaces, with decade-long life chapters and yearly transformations. Most people interested in their chart have no way to cast or interpret one on their own.',
+      'Zi Wei Dou Shu (Purple Star Astrology) is a traditional Chinese astrology system with over a thousand years of history. Reading a chart requires expert knowledge — 14 major stars across 12 palaces, decade-long life chapters, and yearly transformations. Most people have no way to cast or interpret a chart on their own.',
     role:
-      'Co-founded the product and responsible for architecture design, backend development, and AI integration. Worked on the product from concept through App Store launch.',
+      'Co-founded the product. Responsible for architecture design, backend development, and AI integration. Worked on the product from concept to App Store launch.',
     approach:
-      'Built a native iOS app with Swift and SwiftUI for chart visualization and guided exploration. The backend handles chart casting (mapping birth data to the Chinese calendar, placing stars across palaces) and serves AI-generated readings. Integrated Claude (by Anthropic) for personalized readings that reference the user\'s actual chart — their stars, palaces and transformations — rather than generic horoscope text.',
+      'Built a native iOS app with Swift and SwiftUI. Designed a Go backend for chart casting and AI-generated readings. Integrated Claude (by Anthropic) for personalized readings that reference the user\'s actual chart rather than generic horoscope text.',
     keyDesign: [
-      'Chart casting engine: converts birth date, time and city into a full Zi Wei Dou Shu chart with 14 major stars and companions across 12 palaces',
-      'Daily sign: draws the palace your day turns on, the stars that colour it, and practical advice',
-      'Year and decade readings: shows which palace this year falls in, its four transformations (四化), and which month is strongest',
-      'AI-powered readings: personalized love, career, money and wellbeing readings generated from the user\'s actual chart',
-      'Ask your chart: free-form questions answered by AI referencing the user\'s palaces and stars',
-      'Chart comparison: compare charts with friends and family to see compatibility and friction points',
+      'Chart casting from birth date, time and city — 14 major stars placed across 12 palaces',
+      'Daily sign with the palace, stars and practical advice for today',
+      'Year and decade readings with four transformations (四化)',
+      'AI-powered personalized readings for love, career, money and wellbeing',
+      'Ask your chart — free-form questions answered from your palaces and stars',
+      'Chart comparison with friends and family for compatibility',
     ],
     keyDecisions: [
-      'Used AI (Claude) for readings rather than pre-written templates — each reading references the user\'s actual star placements, making them specific rather than generic',
-      'Supported both English and Chinese with star and palace names keeping their Chinese characters alongside English meanings',
-      'Designed for no-account usage — chart, daily sign and year work without sign-in, stored locally on the device',
+      'Used AI (Claude) for readings rather than pre-written templates — each reading references the user\'s actual star placements',
+      'Bilingual (English and Chinese) with star names keeping their Chinese characters',
+      'No account needed — chart, daily sign and year work offline, stored on-device',
     ],
     techStack: ['Swift', 'SwiftUI', 'Go', 'AI (Claude)', 'iOS'],
     result:
-      'Shipped to the App Store as a fully functional Zi Wei Dou Shu app with chart casting, daily signs, yearly readings, AI-powered personalized readings, chart comparison, and bilingual (English/Chinese) support.',
+      'Shipped to the App Store with chart casting, daily signs, AI readings, chart comparison, and bilingual support.',
     learned:
-      'Gained experience integrating AI into a domain with deep traditional knowledge — the challenge was making AI outputs feel grounded in the chart system rather than generic. Also learned the nuances of mapping between the Gregorian and Chinese calendars for accurate chart casting.',
+      'Learned how to integrate AI into a domain with deep traditional knowledge — making outputs feel grounded in the chart system rather than generic. Also learned the nuances of Gregorian-to-Chinese calendar mapping.',
     featured: true,
-    icon: '/images/projects/cinnabar/icon.svg',
+    icon: '/images/projects/cinnabar/icon.png',
     links: [
       { label: 'App Store', url: 'https://apps.apple.com/app/id6838728469' },
       { label: 'Website', url: 'https://cinnabar.cliffdao.com/' },
+    ],
+    images: [
+      {
+        src: '/images/projects/cinnabar/chart.webp',
+        alt: 'Cinnabar chart screen showing twelve palaces with main star in the center',
+        caption: 'Your chart — 14 major stars placed across 12 palaces, cast from your birth date and time',
+      },
+      {
+        src: '/images/projects/cinnabar/today.webp',
+        alt: 'Cinnabar daily sign screen with palace and four transformations',
+        caption: 'Today\'s sign — the palace your day turns on, with things to do and to avoid',
+      },
+      {
+        src: '/images/projects/cinnabar/reading.webp',
+        alt: 'Cinnabar main star reading with keywords and portrait',
+        caption: 'AI-powered reading for your main star, with keywords and links to deeper readings',
+      },
+      {
+        src: '/images/projects/cinnabar/ask.webp',
+        alt: 'Cinnabar ask-your-chart screen with question and answer referencing palaces',
+        caption: 'Ask your chart — answers read from your own palaces and stars, not a generic horoscope',
+      },
     ],
   },
   {
     slug: 'pagechime-app',
     summary: {
-      problem: 'Reading picture books aloud to children lacks the immersive sound effects that bring stories to life.',
-      role: 'Co-founded the product, responsible for architecture design, backend development, and AI sound-matching pipeline.',
-      result: 'Core features functional and in device testing — photograph books, automatic sound matching, real-time playback during read-aloud. Approaching App Store launch.',
+      problem: "No easy way to add immersive sound effects to physical picture books during read-aloud.",
+      role: "Co-founded the product, responsible for architecture, backend, and AI sound-matching pipeline.",
+      result: "In device testing, approaching App Store launch. Core features — book scanning, sound matching, read-aloud playback — are functional.",
     },
     title: 'PageChime',
     company: 'Duftee',
     description:
       'A read-aloud companion app that adds sound effects to printed picture books — photograph the pages, and sounds play at the right moment as you read aloud to your child.',
     problem:
-      'Reading picture books aloud to children is a cherished ritual, but the experience is limited to the parent\'s voice alone. Sound effects — thunder rolling, doors creaking, animals calling — can transform a bedtime story into an immersive experience, but there\'s no easy way to add them to physical books.',
+      'Reading picture books aloud is a cherished ritual, but the experience is limited to the parent\'s voice alone. Thunder, door creaks, animal calls — sound effects can transform a bedtime story, but there\'s no easy way to add them to physical books.',
     role:
-      'Co-founded the product and responsible for architecture design, backend development, and the AI-powered sound-matching pipeline. Working on the product from concept toward App Store launch.',
+      'Co-founded the product. Responsible for architecture design, backend development, and the AI-powered sound-matching pipeline.',
     approach:
-      'Built a native iOS/iPadOS app with Swift and SwiftUI. The core pipeline: photograph each page of a physical picture book, send the images to AI (OpenAI) which reads the text and analyzes the illustrations to choose appropriate sound effects, then during read-aloud the app uses on-device speech recognition to follow along and play each sound at exactly the right word. Sounds improve over time — parents can mark wrong sounds, and the app learns.',
+      'Built a native iOS/iPadOS app with Swift and SwiftUI. AI (OpenAI) reads photographed pages and picks sound effects. On-device speech recognition follows along during read-aloud and plays each sound at the right word. Sounds improve over time as parents mark wrong matches.',
     keyDesign: [
-      'Book scanning: photograph pages of any printed picture book; AI reads the text and picks sounds from the illustrations',
-      'Real-time sound playback: on-device speech recognition follows along as you read, triggering sounds at the right words',
-      'Improvement loop: tap "Wrong" on a mismatched sound during reading and it won\'t play there again',
-      'Family shelf: sign in with Apple, share books across up to 6 family members',
-      'Multi-language: 9 reading languages including English, Mandarin, Cantonese, Spanish, French, German, Japanese, Korean, Portuguese',
-      'Privacy-first: voice is never recorded — iOS speech recognition runs on-device; page images sent to AI are not stored',
+      'Photograph pages of any printed book — AI reads the text and picks sounds from the illustrations',
+      'Real-time playback — on-device speech recognition triggers sounds at the right words as you read',
+      'Sounds improve every night — tap "Wrong" on a bad match and it won\'t play again',
+      'Family shelf — share books with up to 6 family members via Sign in with Apple',
+      '9 reading languages: English, Mandarin, Cantonese, Spanish, French, German, Japanese, Korean, Portuguese',
+      'Privacy-first — voice never leaves the device; page images sent to AI are not stored',
     ],
     keyDecisions: [
-      'Used on-device speech recognition (iOS) rather than cloud-based — the parent\'s voice never leaves the device',
-      'Designed a feedback loop where parents can correct sound choices, making the experience better every reading',
-      'Supported quick-start modes: photograph just the cover and barcode to reuse sounds another family has shared, or skip photos entirely and let the app listen for sound cues as you read',
+      'On-device speech recognition (iOS) instead of cloud — the parent\'s voice never leaves the phone',
+      'Parent feedback loop so sounds get better every reading, not just on first setup',
+      'Quick-start options: photograph just the cover, or skip photos entirely and let the app listen for sound cues',
     ],
     techStack: ['Swift', 'SwiftUI', 'Go', 'AI (OpenAI)', 'Speech Recognition', 'iOS', 'iPadOS'],
     result:
       'In device testing, approaching App Store launch. Core features functional: book scanning, AI sound matching, real-time read-aloud playback, family sharing, and 9-language support.',
     learned:
-      'Learned the challenges of real-time speech-to-text synchronization — matching spoken words to page text with enough precision to trigger sounds at the right moment, across multiple languages and reading speeds. Also gained experience designing AI pipelines that combine image understanding with domain-specific output (choosing contextually appropriate sounds).',
+      'Learned the challenges of real-time speech-to-text synchronization across multiple languages and reading speeds. Also gained experience designing AI pipelines that combine image understanding with contextually appropriate sound selection.',
     featured: true,
-    icon: '/images/projects/pagechime/icon.svg',
+    icon: '/images/projects/pagechime/icon.png',
     links: [
       { label: 'Website', url: 'https://pagechime.cliffdao.com/' },
+    ],
+    images: [
+      {
+        src: '/images/projects/pagechime/reading.webp',
+        alt: 'PageChime reading screen with the word Thunder glowing and sound playing',
+        caption: 'Reading screen — the current sound plays at the right word, with a glow to show what triggered it',
+      },
+      {
+        src: '/images/projects/pagechime/home.webp',
+        alt: 'PageChime home screen showing bookshelf and ways to add a book',
+        caption: 'Your bookshelf — add books by photographing pages, scanning the cover, or starting without photos',
+      },
+      {
+        src: '/images/projects/pagechime/door.webp',
+        alt: 'PageChime reading screen with a door creak sound just played',
+        caption: 'A door creak plays as you read the words — tap Wrong if the sound doesn\'t fit',
+      },
+      {
+        src: '/images/projects/pagechime/recap.webp',
+        alt: 'PageChime end-of-reading recap with sound count and stars',
+        caption: 'After reading — how many sounds played tonight, and stars for the session',
+      },
     ],
   },
 ];
