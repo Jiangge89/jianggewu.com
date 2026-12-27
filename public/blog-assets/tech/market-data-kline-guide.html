@@ -1,0 +1,1874 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="完整行情系统与 K 线系统学习指南：交易产品、计算、架构、技术难题和实践学习计划"><title>行情系统与 K 线系统完整学习指南</title><style>
+:root{color-scheme:light;--bg:#f4f6f8;--paper:#fff;--ink:#17242d;--muted:#647480;--line:#dce3e8;--accent:#176c80;--soft:#eef5f6;--code:#f0f3f5;--green:#16866f;--red:#c94f59}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1220px)/2));gap:12px}header b{font-size:16px;letter-spacing:.01em}header a{text-decoration:none;color:var(--ink)}.header-actions{display:flex;align-items:center;gap:10px}button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--paper);color:var(--ink);cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #5aa5b1;outline-offset:2px}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}#scroll-progress{position:fixed;top:61px;height:3px;background:var(--accent);z-index:11;width:0}
+.shell{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:244px minmax(0,1fr);gap:30px;padding:28px 20px 44px}aside{position:sticky;top:90px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:8px 2px}aside strong{display:block;font-size:13px;color:var(--muted);letter-spacing:.06em;margin:0 10px 9px}nav a{display:block;text-decoration:none;color:var(--muted);font-size:14px;line-height:1.55;border-left:2px solid transparent;padding:10px 10px;border-radius:0 6px 6px 0}nav a:hover,nav a.current{color:var(--accent);background:var(--soft);border-left-color:var(--accent)}main{background:var(--paper);min-width:0;max-width:900px;border:1px solid var(--line);border-radius:14px;padding:44px 48px 55px;box-shadow:0 2px 8px #24374406}h1{font-size:clamp(29px,4.6vw,43px);line-height:1.25;letter-spacing:-.025em;margin:0 0 12px}h1+p{color:var(--muted);font-size:14px;margin:0 0 26px}h2{font-size:26px;line-height:1.35;margin:52px 0 18px;padding-top:22px;border-top:1px solid var(--line)}h3{font-size:21px;line-height:1.45;margin:32px 0 13px;color:var(--ink)}h4{font-size:17px;margin:20px 0 10px}p{margin:12px 0}strong{font-weight:700}ul,ol{padding-left:1.4em;margin:12px 0 18px}li{margin:5px 0}blockquote{border-left:3px solid var(--accent);background:var(--soft);margin:18px 0;padding:8px 18px;color:var(--ink)}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:18px 0;max-width:100%;overscroll-behavior-x:contain}table{border-collapse:collapse;font-size:15px;line-height:1.6;width:100%;min-width:370px}th{text-align:left;background:var(--soft);font-weight:650;color:var(--ink)}td,th{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{font-weight:550}code{font: .9em/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}pre{background:var(--code);border:1px solid var(--line);padding:16px;border-radius:9px;overflow:auto;line-height:1.6;font-size:14px;tab-size:4}pre code{padding:0;overflow-wrap:normal;white-space:pre;font-size:inherit;color:var(--ink)}.visual,.diagram,.experiment{border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:18px;background:var(--paper);overflow:hidden}.visual svg,.experiment svg{display:block;width:100%;max-height:290px}.diagram-row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.node{border:1px solid #a9c1c9;background:var(--soft);color:var(--ink);border-radius:8px;min-width:70px;padding:9px 13px;text-align:center;font-size:14px;line-height:1.45;flex:1}.node small{font-size:13px;color:var(--muted)}.down{text-align:center;color:var(--muted);line-height:1.4;margin:2px 0}.pipeline{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px 0}.pipeline .node{min-width:0;word-break:break-word}.sequence-line{white-space:normal;font-size:14px;text-align:center;border-bottom:1px dashed var(--line);padding:9px 0}.sequence-head{display:flex;justify-content:space-around;text-align:center;padding:5px 0;font-size:14px}.missing{border-color:#c94f59;color:var(--red);background:#c94f590a}.present{color:var(--green)}.missing-text{text-align:center;font-size:14px;color:var(--red)}.source{color:var(--muted);font-size:14px;margin:0 0 15px}.source summary{cursor:pointer}.experiment{background:var(--soft)}.experiment-head{display:flex;align-items:center;gap:10px;justify-content:space-between}.experiment h4{margin:0 0 12px}.pill{font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--green)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.metric{padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:20px;font-variant-numeric:tabular-nums}.bar-buttons{display:flex;gap:9px;margin-top:14px}.grow{flex:1}.fine{font-size:13px;color:var(--muted);margin:10px 0 0}.experiment label{display:flex;justify-content:space-between;gap:12px;margin-top:12px}.experiment input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}.big-number{font-size:32px;line-height:1.3;font-weight:750;margin-top:12px;font-variant-numeric:tabular-nums}.check-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--soft);padding:12px;border-radius:8px}.check-progress progress{flex:1;accent-color:var(--accent);min-width:100px}.task-list{list-style:none;padding:0}.task-list li{padding:9px 0;border-bottom:1px solid var(--line)}.task-list input{accent-color:var(--accent);width:19px;height:19px;vertical-align:middle;margin-right:8px}.mobile-toc{display:none}footer{margin:40px 0 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:960px){.shell{grid-template-columns:1fr;max-width:850px;padding:18px}.shell aside{display:none}.mobile-toc{display:block;background:var(--paper);border:1px solid var(--line);border-radius:9px;margin-bottom:18px;padding:12px 16px}.mobile-toc summary{font-size:15px;font-weight:650;cursor:pointer;color:var(--accent)}main{padding:32px 36px}}
+@media(max-width:550px){body{font-size:16px;line-height:1.75}header{padding:0 12px;height:58px}#scroll-progress{top:57px}.shell{padding:10px}.header-actions button{padding:7px 9px}.header-actions a{display:none}main{padding:22px 18px;border-radius:10px}h2{font-size:23px;margin-top:38px}h3{font-size:19px}.visual,.diagram,.experiment{padding:12px}.metrics{grid-template-columns:repeat(2,1fr)}.gap-row .node{padding:5px;min-width:40px}.pipeline{gap:3px}.pipeline .node{font-size:11px;padding:7px}.sequence-line{font-size:12px}.bar-buttons{flex-wrap:wrap}table{min-width:400px}td,th{padding:9px}.node{min-width:85px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e171d;--paper:#152129;--ink:#e5edf0;--muted:#a7b6c0;--line:#34444f;--accent:#74c8d7;--soft:#20343e;--code:#1b2b35;--green:#65c7a9;--red:#f29198}.primary{color:#10212a!important}.node{border-color:#49646e}}
+html[data-theme=dark]{color-scheme:dark;--bg:#0e171d;--paper:#152129;--ink:#e5edf0;--muted:#a7b6c0;--line:#34444f;--accent:#74c8d7;--soft:#20343e;--code:#1b2b35;--green:#65c7a9;--red:#f29198}html[data-theme=light]{color-scheme:light;--bg:#f4f6f8;--paper:#fff;--ink:#17242d;--muted:#647480;--line:#dce3e8;--accent:#176c80;--soft:#eef5f6;--code:#f0f3f5;--green:#16866f;--red:#c94f59}html[data-theme=dark] button.primary{color:#10212a}
+@media print{header,aside,.mobile-toc,#scroll-progress,button{display:none!important}.shell{display:block;padding:0}main{border:0;box-shadow:none;padding:0}.table-wrap{overflow:visible}.diagram,.visual,.experiment{break-inside:avoid}body{font-size:12px;background:white;color:black}}
+</style></head><body><header><a href="#top"><b>行情系统学习笔记</b></a><div class="header-actions"><button id="theme" aria-label="切换浅色和深色主题">切换主题</button></div></header><div id="scroll-progress"></div><div class="shell" id="top"><aside><strong>文章目录</strong><nav><a href="#一交易产品与金融基础概念">一、交易产品与金融基础概念</a><a href="#二行情系统常见术语">二、行情系统常见术语</a><a href="#三k-线相关概念与计算原理">三、K 线相关概念与计算原理</a><a href="#四交易所行情系统整体架构">四、交易所行情系统整体架构</a><a href="#五k-线系统最重要的技术课题">五、K 线系统最重要的技术课题</a><a href="#六你接下来应该如何学习">六、你接下来应该如何学习</a><a href="#七建议你入职后重点搞清楚的问题">七、建议你入职后重点搞清楚的问题</a><a href="#八推荐学习资料">八、推荐学习资料</a><a href="#附录如何用-agent-完成六阶段学习项目">附录：如何用 Agent 完成六阶段学习项目</a></nav></aside><div><details class="mobile-toc"><summary>文章目录</summary><nav><a href="#一交易产品与金融基础概念">一、交易产品与金融基础概念</a><a href="#二行情系统常见术语">二、行情系统常见术语</a><a href="#三k-线相关概念与计算原理">三、K 线相关概念与计算原理</a><a href="#四交易所行情系统整体架构">四、交易所行情系统整体架构</a><a href="#五k-线系统最重要的技术课题">五、K 线系统最重要的技术课题</a><a href="#六你接下来应该如何学习">六、你接下来应该如何学习</a><a href="#七建议你入职后重点搞清楚的问题">七、建议你入职后重点搞清楚的问题</a><a href="#八推荐学习资料">八、推荐学习资料</a><a href="#附录如何用-agent-完成六阶段学习项目">附录：如何用 Agent 完成六阶段学习项目</a></nav></details><main><h1 id="行情系统与-k-线系统完整学习指南">行情系统与 K
+线系统完整学习指南</h1>
+<p>2026-12-27 · Market Data System · Java / Spring Boot / Kafka</p>
+<p>你现在做的行情系统（Market Data
+System），其实是交易所最核心的基础设施之一。它不像撮合引擎（Matching
+Engine）那样直接决定交易是否成交，但它负责将交易所内部发生的交易行为，转化为用户、交易机器人、量化系统以及其他下游服务能够理解和消费的数据。</p>
+<p>结合你之前做分布式系统、中间件、缓存和存储的经验，我觉得你需要重点补充的是<strong>交易领域知识、金融数据语义、实时流式计算，以及金融场景下的数据正确性</strong>。很多底层技术问题其实与你过去解决过的问题是相通的。</p>
+<p>下面按照交易产品与金融基础、行情术语、K
+线计算原理、整体架构、核心技术课题、从零构建学习项目、入职 Checklist
+和学习资料展开。</p>
+<p>这里先以通用中心化加密货币交易所（CEX）为背景，不假定你们公司内部的具体实现。</p>
+<h2 id="一交易产品与金融基础概念">一、交易产品与金融基础概念</h2>
+<h3 id="1-币对trading-pair">1. 币对（Trading Pair）</h3>
+<p>例如 BTC/USDT。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>BTC</th>
+<th>/</th>
+<th>USDT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Base Currency</td>
+<td></td>
+<td>Quote Currency</td>
+</tr>
+<tr class="even">
+<td>基础货币 / 交易标的</td>
+<td></td>
+<td>计价货币</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设当前价格为 <strong>95,000 USDT</strong>，购买 1 BTC 需要支付
+95,000 USDT。</p>
+<p>行情系统通常以
+Instrument（交易标的）作为数据隔离和计算的基本维度。</p>
+<p>但是币对和 Instrument 并不完全等价。同样是
+BTC/USDT，可以存在多个不同的交易产品。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Instrument ID 示例</th>
+<th>产品类型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BTC-USDT</td>
+<td>现货</td>
+</tr>
+<tr class="even">
+<td>ETH-USDT</td>
+<td>现货</td>
+</tr>
+<tr class="odd">
+<td>BTC-USDT-SWAP</td>
+<td>USDT 本位永续合约</td>
+</tr>
+<tr class="even">
+<td>BTC-USD-SWAP</td>
+<td>币本位永续合约</td>
+</tr>
+<tr class="odd">
+<td>BTC-USD-270326</td>
+<td>指定日期到期的交割合约</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些 Instrument 通常拥有独立的订单簿、成交记录、Ticker 和 K 线。</p>
+<h3 id="2-现货期货交割永续">2. 现货、期货、交割、永续</h3>
+<p><strong>现货（Spot）</strong>：直接买卖资产。花费 USDT 买入
+BTC，成交后实际持有 BTC，没有合约到期日。</p>
+<p><strong>期货（Futures）</strong>：买卖的是合约，而不是直接买卖标的资产。可以做多、做空，通常支持杠杆。传统期货一般具有到期日。</p>
+<p><strong>交割合约（Expiry Futures / Delivery
+Futures）</strong>：有明确的到期时间，到期时按照规定的结算价格进行交割或结算。加密货币交易所的交割合约通常不需要实际交付
+BTC，而是按照合约规则结算盈亏。</p>
+<p><strong>永续合约（Perpetual
+Swap）</strong>：没有到期日的衍生品合约。通过资金费率等机制，使合约价格尽量接近现货市场价格。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>对比维度</th>
+<th>现货</th>
+<th>交割合约</th>
+<th>永续合约</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>直接持有资产</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td>到期时间</td>
+<td>无</td>
+<td>有</td>
+<td>无</td>
+</tr>
+<tr class="odd">
+<td>做空</td>
+<td>通常需借币</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr class="even">
+<td>杠杆</td>
+<td>普通现货无</td>
+<td>支持</td>
+<td>支持</td>
+</tr>
+<tr class="odd">
+<td>资金费率</td>
+<td>无</td>
+<td>通常无</td>
+<td>有</td>
+</tr>
+<tr class="even">
+<td>独立 K 线</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-衍生品相关的价格">3. 衍生品相关的价格</h3>
+<p>对于行情系统，这几个价格尤其重要，因为一个 Instrument 可能存在多套 K
+线。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>英文</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Last Price</td>
+<td>最新成交价</td>
+<td>最近一笔实际成交的价格</td>
+</tr>
+<tr class="even">
+<td>Index Price</td>
+<td>指数价格</td>
+<td>根据多个现货市场价格计算的参考价格</td>
+</tr>
+<tr class="odd">
+<td>Mark Price</td>
+<td>标记价格</td>
+<td>用于风险管理、未实现盈亏及强平判断等场景的参考价格</td>
+</tr>
+<tr class="even">
+<td>Settlement Price</td>
+<td>结算价格</td>
+<td>按照规定用于合约结算的价格</td>
+</tr>
+<tr class="odd">
+<td>Liquidation Price</td>
+<td>强平价格</td>
+<td>仓位可能触发强制平仓的价格水平</td>
+</tr>
+<tr class="even">
+<td>Funding Rate</td>
+<td>资金费率</td>
+<td>永续合约多空双方之间定期交换资金的费率</td>
+</tr>
+<tr class="odd">
+<td>Open Interest（OI）</td>
+<td>未平仓量</td>
+<td>尚未平仓的合约总量</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此，行情系统可能需要维护：</p>
+<ul>
+<li>Trade Kline：成交价 K 线</li>
+<li>Mark Price Kline：标记价格 K 线</li>
+<li>Index Price Kline：指数价格 K 线</li>
+</ul>
+<p>这三种 K 线的数据源和计算规则可能不同，不能简单混用。</p>
+<h2 id="二行情系统常见术语">二、行情系统常见术语</h2>
+<h3 id="1-ordertradetickticker">1. Order、Trade、Tick、Ticker</h3>
+<p>这是最容易混淆的几个词。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>术语</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Order</td>
+<td>订单</td>
+<td>用户提交的买卖请求</td>
+</tr>
+<tr class="even">
+<td>Trade</td>
+<td>成交</td>
+<td>买卖订单撮合成功产生的交易记录</td>
+</tr>
+<tr class="odd">
+<td>Fill</td>
+<td>成交明细</td>
+<td>从某个订单或用户角度看到的成交结果</td>
+</tr>
+<tr class="even">
+<td>Tick</td>
+<td>逐笔行情 / 行情更新</td>
+<td>一次细粒度行情事件，具体含义取决于数据源</td>
+</tr>
+<tr class="odd">
+<td>Ticker</td>
+<td>行情快照</td>
+<td>最新价、买一卖一、24h 涨跌幅、成交量等汇总信息</td>
+</tr>
+<tr class="even">
+<td>Order Book</td>
+<td>订单簿</td>
+<td>当前尚未成交的买卖订单或聚合档位</td>
+</tr>
+<tr class="odd">
+<td>Depth</td>
+<td>市场深度</td>
+<td>不同价格档位上的挂单数量</td>
+</tr>
+<tr class="even">
+<td>Snapshot</td>
+<td>快照</td>
+<td>某一时刻的完整或指定范围的数据状态</td>
+</tr>
+<tr class="odd">
+<td>Delta</td>
+<td>增量</td>
+<td>相对于之前状态发生的变化</td>
+</tr>
+<tr class="even">
+<td>Sequence ID</td>
+<td>序列号</td>
+<td>用于判断事件顺序、重复及缺失</td>
+</tr>
+<tr class="odd">
+<td>Trade ID</td>
+<td>成交 ID</td>
+<td>一笔成交的唯一标识，唯一范围取决于平台</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="tick-和-ticker-的区别">Tick 和 Ticker 的区别</h4>
+<p>假设 BTC-USDT 连续发生三笔成交（Trade Tick Stream）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>时间</th>
+<th style="text-align: right;">成交价格</th>
+<th style="text-align: right;">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10:00:01</td>
+<td style="text-align: right;">95,000</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+<tr class="even">
+<td>10:00:02</td>
+<td style="text-align: right;">95,010</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr class="odd">
+<td>10:00:03</td>
+<td style="text-align: right;">95,020</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ticker Snapshot（示例）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>BTC-USDT</th>
+<th style="text-align: right;">值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Last Price</td>
+<td style="text-align: right;">95,020</td>
+</tr>
+<tr class="even">
+<td>24h High</td>
+<td style="text-align: right;">96,000</td>
+</tr>
+<tr class="odd">
+<td>24h Low</td>
+<td style="text-align: right;">93,000</td>
+</tr>
+<tr class="even">
+<td>Best Bid</td>
+<td style="text-align: right;">95,019</td>
+</tr>
+<tr class="odd">
+<td>Best Ask</td>
+<td style="text-align: right;">95,021</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tick 更接近一个事件，Ticker 更接近一个聚合后的状态。</p>
+<p>另外两个容易混淆的词：</p>
+<ul>
+<li><strong>Tick Size</strong>：最小价格变动单位，例如价格只能按照 0.01
+递增。</li>
+<li><strong>Lot Size</strong>：交易数量的最小变动单位，例如数量只能按照
+0.001 BTC 递增。</li>
+</ul>
+<h3 id="2-买一卖一订单簿">2. 买一、卖一、订单簿</h3>
+<p>BTC-USDT Order Book 示例：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">价格 USDT</th>
+<th style="text-align: right;">数量 BTC</th>
+<th>档位</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">95,005</td>
+<td style="text-align: right;">2.3</td>
+<td>卖五</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">95,004</td>
+<td style="text-align: right;">1.8</td>
+<td>卖四</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">95,003</td>
+<td style="text-align: right;">3.2</td>
+<td>卖三</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">95,002</td>
+<td style="text-align: right;">1.2</td>
+<td>卖二</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">95,001</td>
+<td style="text-align: right;">0.8</td>
+<td>卖一</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><strong>95,000</strong></td>
+<td style="text-align: right;"></td>
+<td><strong>最新成交价；Spread: 2 USDT</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">94,999</td>
+<td style="text-align: right;">1.2</td>
+<td>买一</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">94,998</td>
+<td style="text-align: right;">2.8</td>
+<td>买二</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">94,997</td>
+<td style="text-align: right;">1.9</td>
+<td>买三</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">94,996</td>
+<td style="text-align: right;">3.5</td>
+<td>买四</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">94,995</td>
+<td style="text-align: right;">2.4</td>
+<td>买五</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>术语</th>
+<th>中文</th>
+<th style="text-align: right;">示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bid</td>
+<td>买价</td>
+<td style="text-align: right;">94,999</td>
+</tr>
+<tr class="even">
+<td>Ask</td>
+<td>卖价</td>
+<td style="text-align: right;">95,001</td>
+</tr>
+<tr class="odd">
+<td>Best Bid</td>
+<td>买一，最高挂单买价</td>
+<td style="text-align: right;">94,999</td>
+</tr>
+<tr class="even">
+<td>Best Ask</td>
+<td>卖一，最低挂单卖价</td>
+<td style="text-align: right;">95,001</td>
+</tr>
+<tr class="odd">
+<td>Spread</td>
+<td>买卖价差</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>Mid Price</td>
+<td>买卖中间价</td>
+<td style="text-align: right;">95,000</td>
+</tr>
+<tr class="odd">
+<td>Last Price</td>
+<td>最新成交价</td>
+<td style="text-align: right;">95,000</td>
+</tr>
+<tr class="even">
+<td>BBO</td>
+<td>Best Bid and Offer</td>
+<td style="text-align: right;">买一和卖一</td>
+</tr>
+<tr class="odd">
+<td>L1 Market Data</td>
+<td>一级行情</td>
+<td style="text-align: right;">通常为最优买卖报价等</td>
+</tr>
+<tr class="even">
+<td>L2 Market Data</td>
+<td>二级行情</td>
+<td style="text-align: right;">多档价格聚合后的订单簿</td>
+</tr>
+<tr class="odd">
+<td>L3 Market Data</td>
+<td>三级行情</td>
+<td style="text-align: right;">订单级别的详细数据</td>
+</tr>
+</tbody>
+</table></div>
+<p>特别注意：<strong>订单簿变化不代表发生了成交。</strong></p>
+<p>用户挂单、撤单都可能改变买一卖一，但是普通成交价 K
+线不应该因此更新。</p>
+<h3 id="3-makertaker">3. Maker、Taker</h3>
+<p>Maker（挂单方）：提供流动性，订单进入订单簿等待成交。</p>
+<p>Taker（吃单方）：消耗流动性，订单与订单簿中的已有订单成交。</p>
+<p>一个 Trade 可能包含以下字段：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Trade <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">String</span> instrumentId<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">String</span> tradeId<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> sequenceId<span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> timestamp<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">BigDecimal</span> price<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">BigDecimal</span> quantity<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    Side takerSide<span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>takerSide</code>
+可以用于统计主动买入量、主动卖出量、买卖力量等指标。</p>
+<p>需要注意，<code>side</code> 字段在不同数据源中可能表示 Maker 或 Taker
+的方向，接入时必须确认语义。</p>
+<h2 id="三k-线相关概念与计算原理">三、K 线相关概念与计算原理</h2>
+<h3 id="1-k-线candlestick--candle--kline">1. K 线（Candlestick / Candle
+/ Kline）</h3>
+<p>K 线本质上是将一段时间内的价格事件压缩成一组统计数据。</p>
+<div class="visual"><svg role="img" aria-label="阳线阴线及 OHLC 四个价格" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg"><line x1="90" y1="30" x2="90" y2="192" stroke="#16866f" stroke-width="2"/><rect x="69.0" y="76" width="42" height="79" fill="#16866f" rx="2"/><line x1="350" y1="30" x2="350" y2="192" stroke="#c94f59" stroke-width="2"/><rect x="329.0" y="75" width="42" height="80" fill="#c94f59" rx="2"/><line x1="114" y1="30" x2="130" y2="30" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="136" y="34" text-anchor="start" font-size="12" fill="currentColor">High</text><line x1="114" y1="76" x2="130" y2="76" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="136" y="80" text-anchor="start" font-size="12" fill="currentColor">Close</text><line x1="114" y1="155" x2="130" y2="155" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="136" y="159" text-anchor="start" font-size="12" fill="currentColor">Open</text><line x1="114" y1="192" x2="130" y2="192" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="136" y="196" text-anchor="start" font-size="12" fill="currentColor">Low</text><line x1="374" y1="30" x2="390" y2="30" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="396" y="34" text-anchor="start" font-size="12" fill="currentColor">H</text><line x1="374" y1="75" x2="390" y2="75" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="396" y="79" text-anchor="start" font-size="12" fill="currentColor">O</text><line x1="374" y1="155" x2="390" y2="155" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="396" y="159" text-anchor="start" font-size="12" fill="currentColor">C</text><line x1="374" y1="192" x2="390" y2="192" stroke="currentColor" opacity=".4" stroke-dasharray="3 2"/><text x="396" y="196" text-anchor="start" font-size="12" fill="currentColor">L</text><text x="90" y="221" text-anchor="middle" font-size="13" fill="currentColor">阳线 / Bullish</text><text x="350" y="221" text-anchor="middle" font-size="13" fill="currentColor">阴线 / Bearish</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>       High                 High
+         │                   │
+       ┌─┴─┐ Close         ┌─┴─┐ Open
+       │   │               │   │
+       └─┬─┘ Open          └─┬─┘ Close
+         │                   │
+        Low                 Low
+       阳线                 阴线</code></pre></details>
+<p>绿色表示上涨、红色表示下跌；部分市场采用相反的配色。</p>
+<p>通常用 OHLCV 表示 K 线的核心数据。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>英文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O</td>
+<td>Open</td>
+<td>周期内第一笔成交价格</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td>High</td>
+<td>周期内最高成交价格</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>Low</td>
+<td>周期内最低成交价格</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>Close</td>
+<td>周期内最后一笔成交价格</td>
+</tr>
+<tr class="odd">
+<td>V</td>
+<td>Volume</td>
+<td>周期内累计成交量</td>
+</tr>
+<tr class="even">
+<td>Turnover</td>
+<td>Turnover</td>
+<td>周期内累计成交额</td>
+</tr>
+<tr class="odd">
+<td>Count</td>
+<td>Trade Count</td>
+<td>周期内成交笔数</td>
+</tr>
+<tr class="even">
+<td>Bar</td>
+<td>Interval</td>
+<td>K 线时间周期</td>
+</tr>
+<tr class="odd">
+<td>Ts</td>
+<td>Timestamp</td>
+<td>通常表示 K 线起始时间</td>
+</tr>
+<tr class="even">
+<td>Confirm</td>
+<td>Confirmation</td>
+<td>K 线是否已经完成</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-k-线是如何计算出来的">2. K 线是如何计算出来的？</h3>
+<p>假设我们要计算 10:00:00 至 10:01:00 的一分钟 K 线。</p>
+<p>下面是实时 K 线计算模拟使用的五笔成交，逐笔推进可以观察 K
+线的形成过程。</p>
+<section class="experiment" aria-label="实时 K 线模拟器"><div class="experiment-head"><h4>实时 K 线计算模拟</h4><span class="pill">Active</span></div><svg id="sim-chart" viewBox="0 0 500 240" role="img" aria-label="成交价格与聚合 K 线示意"></svg><div class="metrics" id="sim-metrics"></div><div class="bar-buttons"><button id="sim-reset">重置</button><span class="grow"></span><button id="sim-prev">上一笔</button><button class="primary" id="sim-next">下一笔</button></div><p class="fine">下表保留了完整的五笔成交及逐步计算结果。使用按钮观察实时聚合。</p></section>
+
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>成交时间</th>
+<th style="text-align: right;">价格</th>
+<th style="text-align: right;">数量</th>
+<th style="text-align: right;">累计 O</th>
+<th style="text-align: right;">H</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">累计 V</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10:00:03</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>10:00:10</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>10:00:21</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>10:00:35</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td>10:00:52</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>最终 Open=100，High=108，Low=98，Close=103，Volume=9
+BTC，Turnover=918 USDT，Trade Count=5（Active）。</p>
+<p>对于有序且不重复的成交事件，计算逻辑其实非常简单：</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="fu">onTrade</span><span class="op">(</span>Trade trade<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>tradeCount <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        open <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        high <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        low <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    high <span class="op">=</span> high<span class="op">.</span><span class="fu">max</span><span class="op">(</span>trade<span class="op">.</span><span class="fu">price</span><span class="op">);</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    low <span class="op">=</span> low<span class="op">.</span><span class="fu">min</span><span class="op">(</span>trade<span class="op">.</span><span class="fu">price</span><span class="op">);</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    close <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    volume <span class="op">=</span> volume<span class="op">.</span><span class="fu">add</span><span class="op">(</span>trade<span class="op">.</span><span class="fu">quantity</span><span class="op">);</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    turnover <span class="op">=</span> turnover<span class="op">.</span><span class="fu">add</span><span class="op">(</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        trade<span class="op">.</span><span class="fu">price</span><span class="op">.</span><span class="fu">multiply</span><span class="op">(</span>trade<span class="op">.</span><span class="fu">quantity</span><span class="op">)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">);</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    tradeCount<span class="op">++;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>这段代码可能就是整个 K 线系统中最简单的部分。</p>
+<p>真正困难的是：如何保证传递给这个函数的 Trade
+是完整的、不重复的、顺序正确的，以及系统故障恢复之后计算结果仍然一致。</p>
+<h3 id="3-active-kline激活-k-线">3. Active Kline（激活 K 线）</h3>
+<p>也叫：</p>
+<ul>
+<li>Current Kline</li>
+<li>Running Kline</li>
+<li>Unclosed Candle</li>
+<li>In-progress Candle</li>
+</ul>
+<p>通常指当前尚未结束、正在实时更新的 K 线。</p>
+<div class="visual"><svg role="img" aria-label="已完成和正在更新的 K 线" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg"><line x1="55" y1="49" x2="55" y2="157" stroke="#16866f" stroke-width="2"/><rect x="40.0" y="75" width="30" height="50" fill="#16866f" rx="2"/><text x="55" y="195" text-anchor="middle" font-size="13" fill="currentColor">10:00</text><line x1="145" y1="60" x2="145" y2="135" stroke="#c94f59" stroke-width="2"/><rect x="130.0" y="75" width="30" height="33" fill="#c94f59" rx="2"/><text x="145" y="195" text-anchor="middle" font-size="13" fill="currentColor">10:01</text><line x1="235" y1="37" x2="235" y2="136" stroke="#16866f" stroke-width="2"/><rect x="220.0" y="55" width="30" height="53" fill="#16866f" rx="2"/><text x="235" y="195" text-anchor="middle" font-size="13" fill="currentColor">10:02</text><line x1="325" y1="38" x2="325" y2="120" stroke="#c94f59" stroke-width="2"/><rect x="310.0" y="55" width="30" height="30" fill="#c94f59" rx="2"/><text x="325" y="195" text-anchor="middle" font-size="13" fill="currentColor">10:03</text><line x1="415" y1="20" x2="415" y2="130" stroke="#16866f" stroke-width="2"/><rect x="400.0" y="50" width="30" height="35" fill="#16866f" rx="2"/><text x="415" y="195" text-anchor="middle" font-size="13" fill="currentColor">10:04</text><rect x="384" y="10" width="62" height="150" fill="none" stroke="#bf842b" stroke-dasharray="5 4" rx="5"/><text x="190" y="223" text-anchor="middle" font-size="13" fill="currentColor">Closed Klines</text><text x="415" y="223" text-anchor="middle" font-size="13" fill="currentColor">Active</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>10:00   10:01   10:02   10:03   10:04
+  ▆       ▅       ▇       ▆       ▅
+  └───────── Closed Klines ─────┘  Active</code></pre></details>
+<p>Closed Kline：已完成，通常不再变化。Active
+Kline：未完成，持续实时更新。</p>
+<p>例如当前时间是 10:04:35：</p>
+<ul>
+<li>10:03 的一分钟 K 线已经完成。</li>
+<li>10:04 的一分钟 K 线处于 Active 状态。</li>
+<li>新的成交会不断更新 10:04 K 线。</li>
+<li>10:05 到来后，系统按照关窗规则完成上一根 K
+线，并进入下一个周期。</li>
+</ul>
+<p>公开行情 API 中经常通过 <code>confirm</code> 字段区分：</p>
+<pre class="text"><code>confirm = 0  // 未完成
+confirm = 1  // 已完成</code></pre>
+<p>但你们内部的“激活 K
+线”也可能特指某种状态初始化或生命周期管理机制，需要结合内部代码确认。</p>
+<h3 id="4-k-线周期interval--granularity">4. K 线周期（Interval /
+Granularity）</h3>
+<p>常见周期包括：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>周期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>秒级</td>
+<td>1s、5s、15s、30s</td>
+</tr>
+<tr class="even">
+<td>分钟级</td>
+<td>1m、3m、5m、15m、30m</td>
+</tr>
+<tr class="odd">
+<td>小时级</td>
+<td>1H、2H、4H、6H、12H</td>
+</tr>
+<tr class="even">
+<td>天级</td>
+<td>1D、3D</td>
+</tr>
+<tr class="odd">
+<td>周级</td>
+<td>1W</td>
+</tr>
+<tr class="even">
+<td>月级</td>
+<td>1M、3M</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一笔 Trade 可能同时影响十几种不同周期的 K 线。</p>
+<p>Trade Event：10:03:25（假设所有周期使用 UTC 时间边界）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>1m</th>
+<th>5m</th>
+<th>15m</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10:03 开始</td>
+<td>10:00 开始</td>
+<td>10:00 开始</td>
+</tr>
+<tr class="even">
+<td><strong>1H</strong></td>
+<td><strong>4H</strong></td>
+<td><strong>1D</strong></td>
+</tr>
+<tr class="odd">
+<td>10:00 开始</td>
+<td>08:00 开始</td>
+<td>00:00 开始</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里有一个很重要的概念：<strong>Time Bucket（时间桶）</strong>。</p>
+<p>对于固定长度、以 Unix Epoch 为基准对齐的周期，可以使用：</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> bucketStart <span class="op">=</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    timestamp <span class="op">/</span> intervalMillis <span class="op">*</span> intervalMillis<span class="op">;</span></span></code></pre></div>
+<p>例如：</p>
+<pre class="text"><code>Trade Time:  10:03:25
+1m Bucket:   10:03:00
+5m Bucket:   10:00:00
+15m Bucket:  10:00:00</code></pre>
+<p>但是对于月 K 线、周 K 线、指定时区的日 K
+线，不能全部简单地使用这个公式，需要使用日历和时区规则。</p>
+<h3 id="5-其他重要行情指标">5. 其他重要行情指标</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>英文</th>
+<th>中文</th>
+<th>计算或含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>24h High</td>
+<td>24 小时最高价</td>
+<td>最近24小时最高成交价</td>
+</tr>
+<tr class="even">
+<td>24h Low</td>
+<td>24 小时最低价</td>
+<td>最近24小时最低成交价</td>
+</tr>
+<tr class="odd">
+<td>Price Change</td>
+<td>价格变化</td>
+<td>最新价减去参考价格</td>
+</tr>
+<tr class="even">
+<td>Change Rate</td>
+<td>涨跌幅</td>
+<td>价格变化除以参考价格</td>
+</tr>
+<tr class="odd">
+<td>VWAP</td>
+<td>成交量加权平均价</td>
+<td>总成交额 / 总成交量</td>
+</tr>
+<tr class="even">
+<td>MA</td>
+<td>移动平均线</td>
+<td>最近 N 根 K 线价格的平均值</td>
+</tr>
+<tr class="odd">
+<td>EMA</td>
+<td>指数移动平均线</td>
+<td>对近期价格赋予更高权重</td>
+</tr>
+<tr class="even">
+<td>MACD</td>
+<td>指数平滑异同移动平均线</td>
+<td>基于不同周期 EMA 计算</td>
+</tr>
+<tr class="odd">
+<td>RSI</td>
+<td>相对强弱指标</td>
+<td>衡量近期价格涨跌强度</td>
+</tr>
+<tr class="even">
+<td>Bollinger Bands</td>
+<td>布林带</td>
+<td>移动平均值及标准差构成的区间</td>
+</tr>
+<tr class="odd">
+<td>Taker Buy Volume</td>
+<td>主动买入量</td>
+<td>Taker 为买方的成交量</td>
+</tr>
+<tr class="even">
+<td>Taker Sell Volume</td>
+<td>主动卖出量</td>
+<td>Taker 为卖方的成交量</td>
+</tr>
+</tbody>
+</table></div>
+<p>特别需要区分：</p>
+<p><strong>24h Ticker 并不等于 1D Kline。</strong></p>
+<div class="visual"><svg role="img" aria-label="固定日 K 线与滚动 24 小时窗口" viewBox="0 0 500 216" xmlns="http://www.w3.org/2000/svg"><text x="20" y="21" text-anchor="start" font-size="13" fill="currentColor">1D Kline：固定窗口</text><rect x="20" y="35" width="225" height="30" rx="4" fill="#5276a6" opacity=".75"/><rect x="245" y="35" width="225" height="30" rx="4" fill="#5276a6" opacity=".25"/><text x="20" y="84" text-anchor="start" font-size="13" fill="currentColor">昨天 00:00</text><text x="245" y="84" text-anchor="middle" font-size="13" fill="currentColor">今天 00:00</text><text x="470" y="84" text-anchor="end" font-size="13" fill="currentColor">明天 00:00</text><text x="20" y="123" text-anchor="start" font-size="13" fill="currentColor">24h Ticker：滚动窗口</text><rect x="146" y="139" width="225" height="30" rx="4" fill="#16866f" opacity=".75"/><line x1="371" x2="371" y1="132" y2="188" stroke="currentColor" stroke-dasharray="4 3"/><text x="371" y="204" text-anchor="middle" font-size="13" fill="currentColor">Now</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>1D Kline：固定窗口
+昨天 00:00        今天 00:00        明天 00:00
+|-----------------|-----------------|
+
+24h Ticker：滚动窗口
+          |-----------------|
+          [ 最近 24 小时 ]  Now</code></pre></details>
+<p>日 K 线按固定时间边界计算；滚动 24h 行情的窗口随当前时间移动。</p>
+<p>从技术角度看，这分别属于 Tumbling Window（固定、互不重叠的窗口）和
+Sliding/Rolling Window（滑动窗口）问题。</p>
+<h2 id="四交易所行情系统整体架构">四、交易所行情系统整体架构</h2>
+<p>以下是一个典型的逻辑架构，不代表任何特定交易所的实际内部实现。</p>
+<!-- VISUAL:ARCH -->
+
+<div class="diagram"><div class="diagram-row"><div class="node">Matching Engine<br><small>撮合引擎</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Trade Stream<br><small>逐笔成交</small></div><div class="node">Order Book Stream<br><small>订单簿增量</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Kafka / Event Bus<br><small>Partition · Sequence · Replay</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Kline Engine<br><small>OHLCV</small></div><div class="node">Ticker Engine<br><small>24h 行情</small></div><div class="node">Depth Engine<br><small>订单簿深度</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Redis / Local Cache<br><small>实时行情状态</small></div><div class="node">Historical Storage<br><small>历史 K 线 / 成交</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">REST API<br><small>历史查询 / 快照</small></div><div class="node">WebSocket<br><small>实时订阅推送</small></div></div><div class="down">↓</div><div class="diagram-row"><div class="node">App / Web / Trading Bot / Internal Services</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart TD
+    M[&quot;Matching Engine · 撮合引擎&quot;] --&gt; T[&quot;Trade Stream · 逐笔成交&quot;]
+    M --&gt; O[&quot;Order Book Stream · 订单簿增量&quot;]
+    T --&gt; K[&quot;Kafka / Event Bus · Partition · Sequence · Replay&quot;]
+    O --&gt; K
+    K --&gt; C[&quot;Kline Engine · OHLCV&quot;]
+    K --&gt; I[&quot;Ticker Engine · 24h 行情&quot;]
+    K --&gt; D[&quot;Depth Engine · 订单簿深度&quot;]
+    C --&gt; R[&quot;Redis / Local Cache · 实时行情状态&quot;]
+    I --&gt; R
+    D --&gt; R
+    C --&gt; H[&quot;Historical Storage · 历史 K 线 / 成交&quot;]
+    I --&gt; H
+    D --&gt; H
+    R --&gt; A[&quot;REST API · 历史查询 / 快照&quot;]
+    H --&gt; A
+    R --&gt; W[&quot;WebSocket · 实时订阅推送&quot;]
+    A --&gt; U[&quot;App / Web / Trading Bot / Internal Services&quot;]
+    W --&gt; U</code></pre></details>
+<p>除此之外，Index Price 和 Mark Price
+通常也会有自己的计算模块和数据流，再接入相应的 K 线计算服务。</p>
+<p>从职责上可以将整个系统分成四个平面：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>平面</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingestion</td>
+<td>数据接入、标准化、校验</td>
+</tr>
+<tr class="even">
+<td>Computation</td>
+<td>实时聚合、K 线、Ticker、指标</td>
+</tr>
+<tr class="odd">
+<td>Storage</td>
+<td>状态保存、历史数据、恢复</td>
+</tr>
+<tr class="even">
+<td>Distribution</td>
+<td>REST 查询、WebSocket 推送</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="五k-线系统最重要的技术课题">五、K 线系统最重要的技术课题</h2>
+<p>这部分是我认为你工作中最值得深入研究的内容。我按照金融数据正确性优先、性能其次的原则排列。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>技术课题</th>
+<th style="text-align: right;">重要性（5 分满分）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据正确性与一致性</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>故障恢复与数据重放</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td>事件顺序、去重与丢失</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>时间窗口与边界处理</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td>多周期聚合</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>低延迟与高吞吐</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>历史存储与查询</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>实时行情分发</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>数据校验与可观测性</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>重要性为针对 K 线计算系统的主观工程优先级，不是行业统计数据。</p>
+<h3
+id="课题一事件乱序out-of-order-events">课题一：事件乱序（Out-of-order
+Events）</h3>
+<p>假设真实的成交顺序是：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Trade ID</th>
+<th>Event Time</th>
+<th style="text-align: right;">Price</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1001</td>
+<td>10:00:01</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>1002</td>
+<td>10:00:02</td>
+<td style="text-align: right;">105</td>
+</tr>
+<tr class="odd">
+<td>1003</td>
+<td>10:00:03</td>
+<td style="text-align: right;">103</td>
+</tr>
+</tbody>
+</table></div>
+<p>但计算服务收到的顺序却是：</p>
+<pre class="text"><code>1001 → 1003 → 1002</code></pre>
+<p>如果直接按照收到事件的顺序计算，Close 就会错误地变成 105，而不是
+103。</p>
+<p><strong>常见技术解决方案：</strong></p>
+<p>首先，在 Kafka 中按照 <code>instrumentId</code> 进行
+Partition，使同一个 Instrument 的事件尽可能进入同一个 Partition。</p>
+<p>其次，使用撮合引擎提供的 Sequence ID
+或其他权威排序字段判断成交顺序。</p>
+<p>最后，K 线内部除了 OHLCV，还可以保存：</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> firstTradeSequence<span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> lastTradeSequence<span class="op">;</span></span></code></pre></div>
+<p>更新 Open 和 Close 时，根据真实成交顺序而不是到达顺序进行判断。</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>trade<span class="op">.</span><span class="fu">sequenceId</span> <span class="op">&lt;</span> firstTradeSequence<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    open <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    firstTradeSequence <span class="op">=</span> trade<span class="op">.</span><span class="fu">sequenceId</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>trade<span class="op">.</span><span class="fu">sequenceId</span> <span class="op">&gt;</span> lastTradeSequence<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    close <span class="op">=</span> trade<span class="op">.</span><span class="fu">price</span><span class="op">;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    lastTradeSequence <span class="op">=</span> trade<span class="op">.</span><span class="fu">sequenceId</span><span class="op">;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>这里假设 sequence 能够代表该 Instrument
+的权威成交顺序，并且已经正确初始化。</p>
+<p>需要注意：Kafka 只保证 Partition 内日志的顺序，并不自动保证多个
+Producer 写入的顺序等于业务事件的真实顺序。</p>
+<h3
+id="课题二重复消费与幂等性idempotency">课题二：重复消费与幂等性（Idempotency）</h3>
+<p>Kafka 消费者发生重启、Rebalance 或 Offset
+提交失败时，可能重复消费一笔 Trade。</p>
+<p>假设：</p>
+<pre class="text"><code>Trade 1001: price=100, quantity=2
+Trade 1001: price=100, quantity=2</code></pre>
+<p>High 和 Low 不受影响，但 Volume 会从 2 错误地变成 4。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>K 线字段</th>
+<th>重复计算的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>High</td>
+<td>通常无影响</td>
+</tr>
+<tr class="even">
+<td>Low</td>
+<td>通常无影响</td>
+</tr>
+<tr class="odd">
+<td>Open</td>
+<td>取决于排序逻辑</td>
+</tr>
+<tr class="even">
+<td>Close</td>
+<td>取决于排序逻辑</td>
+</tr>
+<tr class="odd">
+<td>Volume</td>
+<td>错误累加</td>
+</tr>
+<tr class="even">
+<td>Turnover</td>
+<td>错误累加</td>
+</tr>
+<tr class="odd">
+<td>Trade Count</td>
+<td>错误累加</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>常见解决方案：</strong></p>
+<p>使用 Trade ID 去重，或者在严格有序的事件流中保存 Last Processed
+Sequence。</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>trade<span class="op">.</span><span class="fu">sequenceId</span> <span class="op">&lt;=</span> lastProcessedSequence<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>但这种做法有前提：不能存在尚未处理的低序列号事件。如果允许乱序，直接丢弃低
+Sequence 的消息可能导致数据丢失。</p>
+<p>更完整的方案包括持久化去重状态、Kafka Transactions、Flink
+Checkpoint、幂等 Upsert 等。</p>
+<p>这里最重要的认知是：</p>
+<blockquote>
+<p>Exactly-once 不只是 Kafka
+消息消费一次，而是最终业务状态只受到一次有效影响。</p>
+</blockquote>
+<h3 id="课题三数据丢失与-gap-detection">课题三：数据丢失与 Gap
+Detection</h3>
+<p>例如收到以下序列：</p>
+<div class="diagram"><div class="diagram-row gap-row"><div class="node present">1001<br>✓</div><div class="node present">1002<br>✓</div><div class="node missing">1003<br>✗</div><div class="node present">1004<br>✓</div><div class="node present">1005<br>✓</div></div><p class="missing-text">Sequence 1003 Missing</p><div class="down">↓</div><div class="node">Gap Detection</div><div class="down">↓</div><div class="node">Replay / Backfill</div><div class="down">↓</div><div class="node">Recalculate Affected Klines</div></div><details class="source"><summary>查看文本示意</summary><pre><code>1001 ✓   1002 ✓   1003 ✗   1004 ✓   1005 ✓
+                    Sequence 1003 Missing
+                              ↓
+                        Gap Detection
+                              ↓
+                       Replay / Backfill
+                              ↓
+                   Recalculate Affected Klines</code></pre></details>
+<p>行情系统不能因为缺失一笔成交，就默默生成错误的 K 线。</p>
+<p>通常需要：</p>
+<ul>
+<li>检测 Sequence Gap，前提是上游序列具有连续性保证。</li>
+<li>从 Kafka、原始成交日志或权威 Trade Store 中恢复缺失数据。</li>
+<li>暂存后续事件，或者标记当前 K 线为待修复状态。</li>
+<li>重新计算受影响的 K 线。</li>
+<li>对下游发布修正结果。</li>
+</ul>
+<p>相关术语包括 Gap Detection、Backfill、Replay、Reconciliation、Data
+Repair。</p>
+<p>这类能力往往比单纯的服务高可用更加重要。服务没有宕机，并不代表数据没有出错。</p>
+<h3
+id="课题四时间窗口与迟到事件late-events">课题四：时间窗口与迟到事件（Late
+Events）</h3>
+<p>这里涉及三个非常重要的时间概念。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>英文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event Time</td>
+<td>交易实际发生的时间</td>
+</tr>
+<tr class="even">
+<td>Ingestion Time</td>
+<td>消息进入数据系统的时间</td>
+</tr>
+<tr class="odd">
+<td>Processing Time</td>
+<td>计算服务处理消息的时间</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设：</p>
+<pre class="text"><code>Event Time:      10:00:59.900
+Ingestion Time:  10:01:00.050
+Processing Time: 10:01:00.100</code></pre>
+<p>这笔 Trade 应该属于 10:00 的 K 线，而不是 10:01。</p>
+<div class="visual"><svg role="img" aria-label="迟到事件按 Event Time 归入上一窗口" viewBox="0 0 500 215" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="55" width="232" height="64" rx="5" fill="#5276a6" opacity=".18"/><rect x="250" y="55" width="232" height="64" rx="5" fill="#16866f" opacity=".16"/><line x1="250" x2="250" y1="37" y2="146" stroke="currentColor" stroke-dasharray="4 3"/><text x="134" y="91" text-anchor="middle" font-size="13" fill="currentColor">10:00 Kline</text><text x="366" y="91" text-anchor="middle" font-size="13" fill="currentColor">10:01 Kline</text><circle cx="235" cy="55" r="5" fill="#5276a6"/><circle cx="269" cy="119" r="5" fill="#bf842b"/><path d="M269 129 Q270 180 185 180 Q150 180 166 130" stroke="#bf842b" fill="none" stroke-width="2"/><path d="M159 140 L166 130 L172 140" stroke="#bf842b" fill="none"/><text x="235" y="32" text-anchor="end" font-size="13" fill="currentColor">Event Time</text><text x="275" y="146" text-anchor="start" font-size="13" fill="currentColor">Processing Time</text><text x="220" y="203" text-anchor="middle" font-size="13" fill="currentColor">归入上一时间窗口</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>      10:00 Kline         │       10:01 Kline
+ Event Time 10:00:59.900  │ Processing Time 10:01:00.100
+              ●           │ ●
+              ◀─────────────┘
+               归入上一时间窗口</code></pre></details>
+<p>常见技术方案：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event Time Window</td>
+<td>根据事件发生时间分桶</td>
+</tr>
+<tr class="even">
+<td>Watermark</td>
+<td>判断事件时间进度</td>
+</tr>
+<tr class="odd">
+<td>Allowed Lateness</td>
+<td>允许一定范围内的迟到事件</td>
+</tr>
+<tr class="even">
+<td>Reorder Buffer</td>
+<td>暂存并重排事件</td>
+</tr>
+<tr class="odd">
+<td>Correction Event</td>
+<td>发布已完成 K 线的修正版本</td>
+</tr>
+<tr class="even">
+<td>Version Control</td>
+<td>防止旧结果覆盖新结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里存在一个非常典型的 Trade-off：</p>
+<p>等待时间越长，K 线越有可能完整，但最终确认的延迟越高。</p>
+<p>交易所通常需要在实时展示、窗口确认和后续数据修复之间设计明确的语义，而不是简单地等待所有事件到齐。</p>
+<h3 id="课题五多周期-k-线聚合multi-interval-aggregation">课题五：多周期
+K 线聚合（Multi-interval Aggregation）</h3>
+<p>这是 K 线系统很有意思的架构设计问题。</p>
+<h4 id="方案-a每笔-trade-更新所有周期">方案 A：每笔 Trade
+更新所有周期</h4>
+<div class="diagram"><div class="diagram-row"><div class="node">Trade Event</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">1m</div><div class="node">5m</div><div class="node">15m</div><div class="node">1H</div><div class="node">4H</div><div class="node">1D</div><div class="node">1W</div><div class="node">1M</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart TD
+  T[&quot;Trade Event&quot;] --&gt; A[&quot;1m&quot;]
+  T --&gt; B[&quot;5m&quot;]
+  T --&gt; C[&quot;15m&quot;]
+  T --&gt; D[&quot;1H&quot;]
+  T --&gt; E[&quot;4H&quot;]
+  T --&gt; F[&quot;1D&quot;]
+  T --&gt; G[&quot;1W&quot;]
+  T --&gt; H[&quot;1M&quot;]</code></pre></details>
+<p>每笔成交直接更新所有周期的聚合状态。</p>
+<p>优点是实时性好、逻辑直接。缺点是计算放大和状态更新放大。</p>
+<h4 id="方案-b基于小周期-k-线聚合大周期">方案 B：基于小周期 K
+线聚合大周期</h4>
+<div class="diagram"><div class="diagram-row"><div class="node">Trade Event</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">1m Kline</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">5m</div><div class="node">15m</div><div class="node">1H</div><div class="node">4H</div><div class="node">1D</div><div class="node">1W</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart TD
+  T[&quot;Trade Event&quot;] --&gt; M[&quot;1m Kline&quot;]
+  M --&gt; B[&quot;5m&quot;]
+  M --&gt; C[&quot;15m&quot;]
+  M --&gt; D[&quot;1H&quot;]
+  M --&gt; E[&quot;4H&quot;]
+  M --&gt; F[&quot;1D&quot;]
+  M --&gt; G[&quot;1W&quot;]</code></pre></details>
+<p>使用小周期聚合结果计算大周期。</p>
+<p>例如，将五根 1m K 线合并成一根 5m K 线：</p>
+<ul>
+<li>O = 第一根 K 线的 Open</li>
+<li>H = max(H₁, H₂, …, H₅)</li>
+<li>L = min(L₁, L₂, …, L₅)</li>
+<li>C = 最后一根 K 线的 Close</li>
+<li>V = V₁ + V₂ + … + V₅</li>
+</ul>
+<p>这种方案要求子窗口完整、边界对齐，并且对空窗口采用一致的价格语义。</p>
+<p>一个很大的陷阱是，如果上游不断发送 Active 1m Kline 的完整快照：</p>
+<pre class="text"><code>1m Kline Update 1: Volume = 10
+1m Kline Update 2: Volume = 15
+1m Kline Update 3: Volume = 20</code></pre>
+<p>5m K 线不能直接把它们累加成 45，真实贡献只有 20。</p>
+<p>需要使用增量计算、子窗口状态替换，或者基于子窗口重新聚合。</p>
+<h4 id="两种方案对比">两种方案对比</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>直接计算</th>
+<th>分层聚合</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>实时性</td>
+<td>高</td>
+<td>取决于更新频率</td>
+</tr>
+<tr class="even">
+<td>计算放大</td>
+<td>较高</td>
+<td>可以降低</td>
+</tr>
+<tr class="odd">
+<td>数据依赖</td>
+<td>原始 Trade</td>
+<td>小周期 K 线</td>
+</tr>
+<tr class="even">
+<td>数据修复</td>
+<td>各周期分别处理</td>
+<td>需要传播修正</td>
+</tr>
+<tr class="odd">
+<td>实现复杂度</td>
+<td>相对低</td>
+<td>相对高</td>
+</tr>
+<tr class="even">
+<td>数据一致性</td>
+<td>需要校验</td>
+<td>有利于统一聚合口径</td>
+</tr>
+</tbody>
+</table></div>
+<p>实际系统也可以采用 Hybrid Architecture（混合架构），实时计算 Active
+Kline，历史 K 线则通过基础周期聚合、重算和校验。</p>
+<h3
+id="课题六没有成交时怎么办empty-kline">课题六：没有成交时怎么办？（Empty
+Kline）</h3>
+<p>这是非常典型的边界问题。</p>
+<p>假设某个冷门币对：</p>
+<pre class="text"><code>10:00  Close = 100
+10:01  No Trade
+10:02  No Trade
+10:03  Trade Price = 105</code></pre>
+<p>10:01 和 10:02 的 K 线应该是什么？</p>
+<p>一种常见的连续 K 线规则是使用上一根 K 线的收盘价填充。</p>
+<div class="visual"><svg role="img" aria-label="没有成交时根据上一收盘价填充空 K 线" viewBox="0 0 500 184" xmlns="http://www.w3.org/2000/svg"><line x1="75" y1="48" x2="75" y2="139" stroke="#16866f" stroke-width="2"/><rect x="57.0" y="83" width="36" height="22" fill="#16866f" rx="2"/><line x1="160" y1="83" x2="200" y2="83" stroke="#89939c" stroke-width="4"/><line x1="270" y1="83" x2="310" y2="83" stroke="#89939c" stroke-width="4"/><line x1="378" y1="35" x2="418" y2="35" stroke="#16866f" stroke-width="4"/><line x1="30" y1="83" x2="458" y2="83" stroke="currentColor" opacity=".18" stroke-dasharray="4 3"/><text x="75" y="172" text-anchor="middle" font-size="13" fill="currentColor">10:00</text><text x="180" y="172" text-anchor="middle" font-size="13" fill="currentColor">10:01</text><text x="290" y="172" text-anchor="middle" font-size="13" fill="currentColor">10:02</text><text x="398" y="172" text-anchor="middle" font-size="13" fill="currentColor">10:03</text><text x="180" y="65" text-anchor="middle" font-size="13" fill="currentColor">Empty</text><text x="290" y="65" text-anchor="middle" font-size="13" fill="currentColor">Empty</text><text x="435" y="87" text-anchor="start" font-size="13" fill="currentColor">100</text><text x="435" y="39" text-anchor="start" font-size="13" fill="currentColor">105</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>105                              ━
+100      ▇       ━       ━
+        10:00   10:01   10:02   10:03
+                Empty   Empty</code></pre></details>
+<p>中间两根为零成交量的填充 K 线；10:03 假设只有一笔 105 的成交。</p>
+<pre class="text"><code>Open  = Previous Close
+High  = Previous Close
+Low   = Previous Close
+Close = Previous Close
+Volume = 0
+Turnover = 0
+Trade Count = 0</code></pre>
+<p>相关术语有 Empty Candle、Synthetic Candle、Gap Filling、Forward
+Fill。</p>
+<p>但不同交易所也可能选择不生成空 K 线。</p>
+<p>这里还有几个需要特别处理的业务场景：</p>
+<ul>
+<li>新币上市，尚未产生第一笔成交。</li>
+<li>币对暂停交易。</li>
+<li>合约到期或币对下架。</li>
+<li>服务异常导致没有收到成交，但实际上存在成交。</li>
+<li>上一根 K 线被修正后，后续填充 K 线是否也需要修正。</li>
+</ul>
+<p><strong>没有成交和没有收到成交，是两件完全不同的事情。</strong></p>
+<h3 id="课题七故障恢复recovery--replay">课题七：故障恢复（Recovery &amp;
+Replay）</h3>
+<p>假设 Kline Engine 在 10:00:45 宕机，内存中保存的 Active Kline
+丢失。</p>
+<p>服务重启后，如何恢复到正确状态？</p>
+<div class="visual"><svg role="img" aria-label="从最近的一致性 checkpoint 恢复再重放" viewBox="0 0 500 208" xmlns="http://www.w3.org/2000/svg"><line x1="35" x2="466" y1="90" y2="90" stroke="currentColor" opacity=".4"/><circle cx="40" cy="90" r="5" fill="#89939c"/><circle cx="86" cy="90" r="5" fill="#89939c"/><circle cx="132" cy="90" r="5" fill="#89939c"/><circle cx="178" cy="90" r="5" fill="#89939c"/><circle cx="224" cy="90" r="5" fill="#5276a6"/><circle cx="270" cy="90" r="5" fill="#5276a6"/><circle cx="316" cy="90" r="5" fill="#5276a6"/><circle cx="362" cy="90" r="5" fill="#5276a6"/><circle cx="408" cy="90" r="5" fill="#5276a6"/><circle cx="454" cy="90" r="5" fill="#5276a6"/><line x1="178" x2="178" y1="32" y2="130" stroke="#16866f" stroke-dasharray="4 3"/><line x1="362" x2="362" y1="32" y2="130" stroke="#c94f59" stroke-dasharray="4 3"/><text x="178" y="23" text-anchor="middle" font-size="13" fill="currentColor">Checkpoint</text><text x="362" y="23" text-anchor="middle" font-size="13" fill="currentColor">Crash</text><text x="178" y="150" text-anchor="middle" font-size="13" fill="currentColor">Offset 1004</text><text x="362" y="150" text-anchor="middle" font-size="13" fill="currentColor">Offset 1008</text><path d="M178 164 V174 H466 V164" stroke="#5276a6" fill="none"/><text x="320" y="196" text-anchor="middle" font-size="13" fill="currentColor">Restore + Replay</text></svg></div><details class="source"><summary>查看文本示意</summary><pre><code>1001 1002 1003 [1004] 1005 1006 1007 [1008] 1009 1010
+                  │                      │
+              Checkpoint               Crash
+              Offset 1004             Offset 1008
+                  └──────── Restore + Replay ────────▶</code></pre></details>
+<p>恢复最近一次一致性快照，然后从对应的 Offset 继续重放。</p>
+<p>典型的方案是 Snapshot + Replay。</p>
+<p>Snapshot 中保存：</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> KlineCheckpoint <span class="op">{</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">Map</span><span class="op">&lt;</span>KlineKey<span class="op">,</span> KlineState<span class="op">&gt;</span> activeKlines<span class="op">;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">Map</span><span class="op">&lt;</span><span class="bu">Integer</span><span class="op">,</span> <span class="bu">Long</span><span class="op">&gt;</span> kafkaOffsets<span class="op">;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">Long</span><span class="op">&gt;</span> lastSequences<span class="op">;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>恢复时加载 Snapshot，然后从与 Snapshot 对应的 Kafka Offset
+开始重放事件。</p>
+<p>真正困难的地方是：</p>
+<p><strong>如何保证业务状态与 Kafka Offset 是一致的？</strong></p>
+<p>如果状态已经持久化，但 Offset 没有提交，会发生重复计算。</p>
+<p>如果 Offset 已经提交，但状态没有持久化，会发生数据丢失。</p>
+<p>这也是为什么流计算框架会提供 Checkpoint、State Backend、Transactional
+Sink 等机制。</p>
+<p>你过去做对象存储控制面、数据迁移和分布式缓存时积累的一致性经验，在这里会非常有用。</p>
+<h3
+id="课题八高吞吐低延迟与热点问题">课题八：高吞吐、低延迟与热点问题</h3>
+<p>假设系统每秒收到 100,000 笔 Trade，每笔 Trade 更新 15 种周期的 K
+线。</p>
+<section class="experiment"><h4>计算放大模拟器</h4><label for="tps">每秒成交事件 <b id="tps-value">100,000 TPS</b></label><input type="range" id="tps" min="10000" max="500000" step="10000" value="100000"><label for="intervals">K 线周期数量 <b id="intervals-value">15</b></label><input type="range" id="intervals" min="1" max="30" step="1" value="15"><div class="big-number" id="amplification-result">1,500,000</div><p class="fine">每秒逻辑 K 线状态更新次数，不考虑合并与批处理。</p></section>
+
+<p>计算放大模拟：100,000 TPS × 15 种周期 = <strong>1,500,000 次逻辑 K
+线状态更新/秒</strong>。假设每笔成交直接更新所有周期，不考虑合并与批处理。（原模拟器可调每秒成交事件
+10,000–500,000 和周期数量 1–30。）</p>
+<p>通常需要考虑：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>技术问题</th>
+<th>常见方案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instrument 之间的并行</td>
+<td>Kafka Partition / Sharding</td>
+</tr>
+<tr class="even">
+<td>同一 Instrument 的并发</td>
+<td>Single Writer / Actor Model</td>
+</tr>
+<tr class="odd">
+<td>锁竞争</td>
+<td>分区线程、线程私有状态</td>
+</tr>
+<tr class="even">
+<td>热门币对热点</td>
+<td>热点隔离、批处理、可合并的局部聚合</td>
+</tr>
+<tr class="odd">
+<td>GC 压力</td>
+<td>减少对象分配、优化数据结构</td>
+</tr>
+<tr class="even">
+<td>写入放大</td>
+<td>Batch Write、Coalescing</td>
+</tr>
+<tr class="odd">
+<td>下游消费速度不足</td>
+<td>Backpressure、有界队列</td>
+</tr>
+<tr class="even">
+<td>网络开销</td>
+<td>批量消息、二进制序列化</td>
+</tr>
+<tr class="odd">
+<td>推送频率过高</td>
+<td>Throttling、Conflation</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于 Java 系统，你可能会接触到 Kafka Consumer、Disruptor、Ring
+Buffer、Netty、RocksDB、Flink、Agrona 等技术。</p>
+<p>我尤其建议你研究 <strong>Single Writer
+Principle（单写者原则）</strong>。</p>
+<p>对于同一个 Instrument
+的可变状态，由一个逻辑执行单元负责更新，通常比多个线程同时竞争一把锁更加容易保证正确性。</p>
+<div class="diagram"><div class="pipeline"><div class="node">Partition 0<br><small>BTC-USDT</small></div><span>→</span><div class="node">Worker 0</div><span>→</span><div class="node">Kline State</div></div><div class="pipeline"><div class="node">Partition 1<br><small>ETH-USDT</small></div><span>→</span><div class="node">Worker 1</div><span>→</span><div class="node">Kline State</div></div><div class="pipeline"><div class="node">Partition 2<br><small>SOL-USDT</small></div><span>→</span><div class="node">Worker 2</div><span>→</span><div class="node">Kline State</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart LR
+  P0[&quot;Partition 0 · BTC-USDT&quot;] --&gt; W0[&quot;Worker 0&quot;] --&gt; S0[&quot;Kline State&quot;]
+  P1[&quot;Partition 1 · ETH-USDT&quot;] --&gt; W1[&quot;Worker 1&quot;] --&gt; S1[&quot;Kline State&quot;]
+  P2[&quot;Partition 2 · SOL-USDT&quot;] --&gt; W2[&quot;Worker 2&quot;] --&gt; S2[&quot;Kline State&quot;]</code></pre></details>
+<p>不同 Instrument 并行处理，同一 Instrument 的状态串行更新。</p>
+<p>当然，单写者也可能成为热门 Instrument
+的吞吐瓶颈。进一步拆分时，需要确保局部聚合结果能够按照权威成交顺序正确合并。</p>
+<h3
+id="课题九金融数据精度precision">课题九：金融数据精度（Precision）</h3>
+<p>金融系统不能随意使用 <code>float</code> 或 <code>double</code>
+来计算价格、数量和成交额。</p>
+<p>例如 Java：</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span><span class="op">);</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co">// 0.30000000000000004</span></span></code></pre></div>
+<p>常见方案有两种。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BigDecimal</td>
+<td>精确、易理解</td>
+<td>对象分配和计算成本较高</td>
+</tr>
+<tr class="even">
+<td>Fixed-point Integer</td>
+<td>性能高、减少 GC</td>
+<td>需要管理 Scale 和溢出</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fixed-point 示例：</p>
+<pre class="text"><code>Scale = 8
+
+Price = 95.12345678
+
+Internal Value = 9512345678</code></pre>
+<p>实际存储一个整数，通过 Scale 恢复原始价格。</p>
+<p>不过需要特别注意：</p>
+<p>价格乘以数量时，Scale 会发生变化，而且两个 <code>long</code>
+相乘可能溢出。</p>
+<p>此外，现货的成交量可能以 BTC
+表示，而合约的成交量可能以合约张数表示。合约面值、线性合约、反向合约等因素都会影响成交额的计算。</p>
+<p>不能假设所有产品的 Volume 和 Turnover 都具有完全相同的业务语义。</p>
+<h3 id="课题十历史数据存储与查询">课题十：历史数据存储与查询</h3>
+<p>历史 K 线通常是典型的 Time Series Data（时序数据）。</p>
+<p>主要查询模式是：</p>
+<pre class="text"><code>instrumentId = BTC-USDT
+priceType    = TRADE
+interval     = 1m
+startTime    = ...
+endTime      = ...
+limit        = 300</code></pre>
+<p>一个常见的逻辑主键设计是：</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">PRIMARY</span> <span class="kw">KEY</span> (</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    instrument_id,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    price_type,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    interval_type,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    bucket_start_time</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>不同存储技术适合不同场景：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>存储</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Local Memory</td>
+<td>Active Kline 实时计算</td>
+</tr>
+<tr class="even">
+<td>Redis</td>
+<td>最新 K 线、热点查询</td>
+</tr>
+<tr class="odd">
+<td>RocksDB</td>
+<td>本地持久化计算状态</td>
+</tr>
+<tr class="even">
+<td>MySQL / PostgreSQL</td>
+<td>历史 K 线、结构化查询</td>
+</tr>
+<tr class="odd">
+<td>ClickHouse</td>
+<td>大规模历史行情与分析</td>
+</tr>
+<tr class="even">
+<td>Kafka</td>
+<td>事件日志、有限期限内重放</td>
+</tr>
+<tr class="odd">
+<td>Object Storage</td>
+<td>长期原始数据归档</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设有 5,000 个 Instrument，每个 Instrument 每分钟生成一根 K 线：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">估算</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>每天 1m K 线数量</td>
+<td style="text-align: right;">720 万</td>
+</tr>
+<tr class="even">
+<td>每年 1m K 线数量</td>
+<td style="text-align: right;">26.28 亿</td>
+</tr>
+<tr class="odd">
+<td>假设每条记录 100 Bytes</td>
+<td style="text-align: right;">262.8 GB / 年</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅为单一价格类型、单一周期的原始数据估算，不含索引、副本和存储引擎开销。</p>
+<p>因此，冷热分层、压缩、批量写入、数据保留策略和查询路由都是值得关注的技术课题。</p>
+<h3
+id="课题十一实时推送与查询的一致性">课题十一：实时推送与查询的一致性</h3>
+<p>用户打开交易页面，通常会先通过 REST API 加载历史 K 线，然后通过
+WebSocket 接收实时 K 线更新。</p>
+<p>问题在于两个操作之间可能存在数据缺口。</p>
+<pre class="text"><code>10:00:01  REST Snapshot
+10:00:02  Kline Update A
+10:00:03  Kline Update B
+10:00:04  WebSocket Connected</code></pre>
+<p>Update A 和 B 可能没有被用户收到。</p>
+<p>常见解决方案是 Snapshot + Delta，配合 Sequence 或 Version。</p>
+<div class="diagram sequence"><div class="sequence-head"><b>Client</b><b>REST API</b><b>WebSocket</b></div><div class="sequence-line">Client ───── Subscribe ─────▶ WebSocket</div><div class="sequence-line">Client ◀──── Buffer Updates ───── WebSocket</div><div class="sequence-line">Client ───── Get Snapshot ────▶ REST API</div><div class="sequence-line">Client ◀──── Snapshot + Version ──── REST API</div><div class="sequence-line">Client ◀──── Live Updates ───── WebSocket</div><div class="node">Merge &amp; Deduplicate</div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>sequenceDiagram
+  participant C as Client
+  participant R as REST API
+  participant W as WebSocket
+  C-&gt;&gt;W: Subscribe
+  W--&gt;&gt;C: Buffer Updates
+  C-&gt;&gt;R: Get Snapshot
+  R--&gt;&gt;C: Snapshot + Version
+  W--&gt;&gt;C: Live Updates
+  Note over C: Merge &amp; Deduplicate</code></pre></details>
+<p>客户端可以先建立订阅并缓存更新，然后获取
+Snapshot，再根据版本号合并数据。</p>
+<p>这要求 REST 和 WebSocket
+使用可比较的版本语义。如果没有这种机制，通常需要通过重新拉取最近几根 K
+线来实现最终一致性。</p>
+<h3 id="课题十二数据校验与可观测性">课题十二：数据校验与可观测性</h3>
+<p>传统服务监控关注 CPU、Memory、QPS、Latency、Error Rate。</p>
+<p>但行情系统还需要监控业务数据本身。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>监控指标</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Consumer Lag</td>
+<td>是否存在消费积压</td>
+</tr>
+<tr class="even">
+<td>Event Time Lag</td>
+<td>行情距离真实事件时间有多远</td>
+</tr>
+<tr class="odd">
+<td>Sequence Gap Count</td>
+<td>是否存在数据缺失</td>
+</tr>
+<tr class="even">
+<td>Duplicate Count</td>
+<td>是否存在重复事件</td>
+</tr>
+<tr class="odd">
+<td>Out-of-order Count</td>
+<td>是否发生乱序</td>
+</tr>
+<tr class="even">
+<td>Late Event Count</td>
+<td>是否存在迟到事件</td>
+</tr>
+<tr class="odd">
+<td>Kline Finalization Delay</td>
+<td>K 线完成是否及时</td>
+</tr>
+<tr class="even">
+<td>Kline Mismatch Count</td>
+<td>不同数据源或计算路径是否一致</td>
+</tr>
+<tr class="odd">
+<td>Stale Kline Count</td>
+<td>应更新的行情是否长时间未更新</td>
+</tr>
+<tr class="even">
+<td>Replay Duration</td>
+<td>故障恢复需要多久</td>
+</tr>
+<tr class="odd">
+<td>Correction Count</td>
+<td>历史数据修正是否异常</td>
+</tr>
+</tbody>
+</table></div>
+<p>还可以建立独立的数据校验任务。</p>
+<p>例如对齐时间边界和统计口径后，验证：</p>
+<pre class="text"><code>5m Volume == Sum(5 × 1m Volume)
+
+5m High == Max(5 × 1m High)
+
+5m Low == Min(5 × 1m Low)</code></pre>
+<p>以及 K 线自身的不变量（Invariant）：</p>
+<pre class="text"><code>High &gt;= Open
+High &gt;= Close
+
+Low &lt;= Open
+Low &lt;= Close
+
+High &gt;= Low
+
+Volume &gt;= 0
+Trade Count &gt;= 0</code></pre>
+<p>更进一步，可以通过原始 Trade 独立重算 K 线，与线上计算结果进行
+Reconciliation。</p>
+<p>这是发现静默数据错误（Silent Data Corruption）的重要手段。</p>
+<h2 id="六你接下来应该如何学习">六、你接下来应该如何学习</h2>
+<p>结合你之前提到的学习方式，你更喜欢从零构建一个系统，然后随着需求的增加不断解决问题，而不是先面对一个完整的复杂系统，再逐个理解其中的组件。</p>
+<p>我建议你使用 Java + Spring Boot + Kafka，自己从零实现一个 Mini Market
+Data Engine。</p>
+<h3 id="phase-1纯-java-kline-engine">Phase 1：纯 Java Kline Engine</h3>
+<p>预计学习重点：业务语义与数据结构。</p>
+<div class="diagram"><div class="diagram-row"><div class="node">Trade Generator</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Kline Calculator</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">In-memory Kline State</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart TD
+  T[&quot;Trade Generator&quot;] --&gt; K[&quot;Kline Calculator&quot;] --&gt; S[&quot;In-memory Kline State&quot;]</code></pre></details>
+<p>实现 Trade 数据结构、OHLCV 计算、时间分桶、Active Kline、Closed
+Kline、空 K 线、多周期聚合。</p>
+<p>暂时不使用 Kafka、Redis、数据库，先通过 JUnit
+把所有业务逻辑测试正确。</p>
+<h3 id="phase-2引入-kafka">Phase 2：引入 Kafka</h3>
+<p>重点学习 Partition、Consumer
+Group、Offset、Rebalance、消息顺序和重复消费。</p>
+<p>主动模拟乱序、重复、消息丢失、迟到事件等问题，然后逐个解决。</p>
+<h3 id="phase-3引入持久化与故障恢复">Phase 3：引入持久化与故障恢复</h3>
+<p>使用 MySQL 或 PostgreSQL 存储历史 K 线，使用 Redis 缓存最新行情。</p>
+<p>实现 Snapshot、Checkpoint、Replay、Backfill，并且尝试在计算过程中直接
+Kill 掉 Java 进程，验证重启后结果是否正确。</p>
+<h3 id="phase-4实现行情-api">Phase 4：实现行情 API</h3>
+<p>通过 Spring Boot 实现：</p>
+<pre class="text"><code>GET /api/v1/klines
+
+GET /api/v1/ticker
+
+GET /api/v1/trades
+
+WS  /ws/market-data</code></pre>
+<p>实现历史查询、实时订阅、Active Kline 推送、Snapshot 与增量合并。</p>
+<h3 id="phase-5性能优化与压测">Phase 5：性能优化与压测</h3>
+<p>模拟多个币对、高频成交以及热门币对热点，使用 JMH、JFR
+等工具分析性能。</p>
+<p>研究 BigDecimal 与 Fixed-point 的性能差异、Java GC、内存分配、Single
+Writer、Batch Processing、Backpressure。</p>
+<h3 id="phase-6扩展到完整行情系统">Phase 6：扩展到完整行情系统</h3>
+<div class="diagram"><div class="diagram-row"><div class="node">Mini Matching Engine</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Kafka Event Stream</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Kline Engine</div><div class="node">Ticker Engine</div><div class="node">Depth Engine</div><div class="node">Index Price</div><div class="node">Mark Price</div><div class="node">Indicators</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">Storage + Cache</div></div><div class="down">↓</div><div class="diagram-row"><div class="node">REST + WebSocket</div></div></div><details class="source"><summary>查看 Mermaid 架构图源代码</summary><pre><code>flowchart TD
+  M[&quot;Mini Matching Engine&quot;] --&gt; K[&quot;Kafka Event Stream&quot;]
+  K --&gt; C[&quot;Kline Engine&quot;]
+  K --&gt; T[&quot;Ticker Engine&quot;]
+  K --&gt; D[&quot;Depth Engine&quot;]
+  K --&gt; I[&quot;Index Price&quot;]
+  K --&gt; P[&quot;Mark Price&quot;]
+  K --&gt; A[&quot;Indicators&quot;]
+  C --&gt; S[&quot;Storage + Cache&quot;]
+  T --&gt; S
+  D --&gt; S
+  I --&gt; S
+  P --&gt; S
+  A --&gt; S
+  S --&gt; W[&quot;REST + WebSocket&quot;]</code></pre></details>
+<p>这个项目可以同时帮助你学习交易所业务、Java 并发、Spring
+Boot、Kafka、TDD、实时计算和分布式系统设计，不需要把它们割裂开来学习。</p>
+<h2
+id="七建议你入职后重点搞清楚的问题">七、建议你入职后重点搞清楚的问题</h2>
+<p>行情系统 Onboarding Checklist：</p>
+<div class="check-progress"><span id="check-count">0 / 15</span><progress id="check-progress" max="15" value="0"></progress><button id="copy-check">复制清单</button></div><ul class="task-list" id="onboarding">
+<li><label><input type="checkbox" /><strong>数据源</strong>：我们的 K
+线原始数据来自哪里？权威数据源是什么？</label></li>
+<li><label><input
+type="checkbox" /><strong>计算模型</strong>：所有周期独立计算，还是通过小周期聚合？</label></li>
+<li><label><input type="checkbox" /><strong>分片模型</strong>：按照
+Instrument、产品类型还是其他维度分片？</label></li>
+<li><label><input type="checkbox" /><strong>并发模型</strong>：是否采用
+Single Writer？如何处理热门币对？</label></li>
+<li><label><input type="checkbox" /><strong>时间语义</strong>：使用
+Event Time 还是 Processing Time？</label></li>
+<li><label><input type="checkbox" /><strong>生命周期</strong>：Active
+Kline 如何创建、更新、关闭？</label></li>
+<li><label><input type="checkbox" /><strong>数据顺序</strong>：Sequence
+ID 的唯一性、连续性范围是什么？</label></li>
+<li><label><input
+type="checkbox" /><strong>幂等性</strong>：如何处理重复成交和 Kafka
+重复消费？</label></li>
+<li><label><input type="checkbox" /><strong>故障恢复</strong>：Snapshot
+和 Offset 如何保证一致？</label></li>
+<li><label><input type="checkbox" /><strong>数据修复</strong>：如何
+Backfill 和 Recalculate 历史 K 线？</label></li>
+<li><label><input type="checkbox" /><strong>存储模型</strong>：Active
+Kline 和 Historical Kline 分别存在哪里？</label></li>
+<li><label><input type="checkbox" /><strong>数据分发</strong>：REST 和
+WebSocket 如何保证一致性？</label></li>
+<li><label><input
+type="checkbox" /><strong>精度管理</strong>：价格、数量、成交额如何表示和计算？</label></li>
+<li><label><input
+type="checkbox" /><strong>SLA</strong>：行情延迟、可用性、数据正确性的要求是什么？</label></li>
+<li><label><input
+type="checkbox" /><strong>历史事故</strong>：过去发生过哪些行情数据相关的
+Incident？</label></li>
+</ul>
+<h2 id="八推荐学习资料">八、推荐学习资料</h2>
+<p>可以先从交易所公开 API
+文档入手，因为这些文档会直接暴露很多业务数据的定义。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>资料</th>
+<th>学习重点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.okx.com/docs-v5/en/">OKX API
+Documentation</a></td>
+<td>Instrument、Ticker、Candlestick、Mark Price、Index Price</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://developers.binance.com/docs/binance-spot-api-docs">Binance
+Spot API</a></td>
+<td>Trade、Aggregate Trade、Depth、WebSocket</td>
+</tr>
+<tr class="odd">
+<td><a href="https://kafka.apache.org/documentation/">Apache Kafka
+Documentation</a></td>
+<td>Partition、Offset、Transaction</td>
+</tr>
+<tr class="even">
+<td><a href="https://flink.apache.org/">Apache Flink
+Documentation</a></td>
+<td>Event Time、Watermark、Window、Checkpoint</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://www.tradingview.com/charting-library-docs/latest/connecting_data/">TradingView
+Datafeed API</a></td>
+<td>K 线历史查询与实时更新协议</td>
+</tr>
+<tr class="even">
+<td>《Designing Data-Intensive Applications》</td>
+<td>Stream Processing、Replication、Partitioning</td>
+</tr>
+<tr class="odd">
+<td>《Streaming Systems》</td>
+<td>时间窗口、迟到事件、流式计算正确性</td>
+</tr>
+</tbody>
+</table></div>
+<p>我认为你现阶段最值得深入学习的三个主题是：</p>
+<p><strong>第一，Event Time、Window、Watermark。</strong>
+这是实时行情计算的理论基础。</p>
+<p><strong>第二，Stateful Stream Processing。</strong>
+如何管理状态、保证幂等性、实现故障恢复，以及如何保证最终计算结果正确。</p>
+<p><strong>第三，Market Data Semantics。</strong>
+深入理解不同产品、不同价格类型、不同时间周期和不同数据源的业务含义。</p>
+<p>你之前做对象存储，更多是在管理分布式系统中的状态；现在做行情系统，则是在管理<strong>随着时间持续演进的状态</strong>。</p>
+<p>这个时间维度的引入，使得乱序、迟到、窗口边界、历史修正、事件重放都变得非常重要。</p>
+<p>K
+线计算公式本身可能十分钟就能学会，但要构建一个在高并发、网络异常、服务重启、数据乱序等各种情况下，仍然能够持续输出正确金融数据的系统，才是这个领域真正有技术含量的地方。</p>
+<h2 id="附录如何用-agent-完成六阶段学习项目">附录：如何用 Agent
+完成六阶段学习项目</h2>
+<p>这里是后续讨论新增的学习实践建议，不替代上面的原学习计划。</p>
+<h3 id="你不是只负责-code-review-或验收的旁观者">你不是只负责 Code
+Review 或验收的旁观者</h3>
+<p>建议采用 <strong>Human-led, Agent-assisted Engineering（人主导、Agent
+辅助的工程实践）</strong>。你在项目中同时扮演领域需求负责人、系统架构师、关键逻辑开发者、测试设计者和技术验收者；Agent
+更多承担编码、脚手架、测试执行、实验自动化与文档工作。</p>
+<p>你的目标不是让 Agent
+尽快交付一套看起来完整的系统，而是在不同的演化阶段理解为什么有这些问题、有哪些解决方案、各自的限制是什么，以及如何用实验验证自己的判断。</p>
+<h3 id="每阶段的学习循环">每阶段的学习循环</h3>
+<ol type="1">
+<li><strong>先理解 Problem</strong>：在 Agent
+写代码之前，自己先说明业务需求、输入输出和约束，画出数据流。</li>
+<li><strong>定义可验证的行为</strong>：自己写出或口头描述关键测试用例、预期结果、业务不变量（Invariant）。</li>
+<li><strong>设计方案</strong>：先独立思考，再让 Agent
+给出两到三种设计、权衡、失败模式；你决定方案。</li>
+<li><strong>小范围实现</strong>：让 Agent
+实现单个模块或一小组行为，保留小而可读的 commit。对 K
+线核心计算、窗口边界、幂等与恢复逻辑，建议你至少亲手实现一次。</li>
+<li><strong>Review
+与实验</strong>：逐行理解关键路径，运行测试，主动制造反例（乱序、重复、迟到、宕机、热点）。</li>
+<li><strong>验收、复述与复盘</strong>：不依赖 Agent
+的解释，用自己的话说明架构、数据正确性保证、取舍和已知限制。达到验收标准才开始下一阶段。</li>
+</ol>
+<h3 id="六个-phase-的职责与验收门槛">六个 Phase 的职责与验收门槛</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>你主要负责</th>
+<th>Agent 主要负责</th>
+<th>是否过关的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · 纯 Java</td>
+<td>定义成交语义、时间桶、OHLCV、自己实现核心聚合与写关键测试</td>
+<td>脚手架、其他测试、重构建议</td>
+<td>手算与程序结果一致，边界用例通过</td>
+</tr>
+<tr class="even">
+<td>2 · Kafka</td>
+<td>理解分区、顺序、Offset、重复与乱序的正确性</td>
+<td>Docker Compose、Producer/Consumer、故障注入工具</td>
+<td>可复现重复、乱序与积压；无静默数据错误</td>
+</tr>
+<tr class="odd">
+<td>3 · 存储恢复</td>
+<td>设计状态/Offset 一致性、回放与修复语义</td>
+<td>持久化实现、重启脚本、测试</td>
+<td>kill/restart 后与从头重算的权威结果一致</td>
+</tr>
+<tr class="even">
+<td>4 · API</td>
+<td>定义 REST/WS 契约、版本、快照到实时的衔接</td>
+<td>Spring Boot API、WebSocket 客户端、联调</td>
+<td>断线重连不遗漏或重复应用状态，旧版本不能覆盖新版本</td>
+</tr>
+<tr class="odd">
+<td>5 · 性能</td>
+<td>定义 workload、SLO、延迟/吞吐及正确性底线</td>
+<td>JMH/JFR、压测程序、报告</td>
+<td>有可重复的 baseline 和性能改进证据，无语义回归</td>
+</tr>
+<tr class="even">
+<td>6 · 扩展</td>
+<td>选择产品与价格类型，确认数据口径和架构演化</td>
+<td>扩展模块、集成测试、架构文档</td>
+<td>各数据源独立、端到端一致，清楚何者尚未完成</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="phase-1-的第一组验收用例">Phase 1 的第一组验收用例</h3>
+<ul>
+<li>单笔成交：O=H=L=C，Volume 正确。</li>
+<li>同一分钟内五笔成交：O=100、H=108、L=98、C=103、V=9、Turnover=918、Count=5。</li>
+<li>10:00:59.999 的成交归入 10:00 桶；10:01:00.000 的成交归入 10:01
+桶。</li>
+<li>两个 Instrument 的状态相互隔离。</li>
+<li>无成交的时间桶：按照事先定义的空 K 线规则处理。</li>
+<li>Active Kline 到 Closed Kline 的转换不产生重复或丢失。</li>
+<li>对齐的多周期聚合与直接计算结果一致，并明确空窗口规则。</li>
+</ul>
+<p>先不要一开始就引入 Spring Boot、Kafka、Redis
+和数据库。第一阶段的重点是把纯领域模型算对。你越理解核心业务不变量，后续就越有能力判断
+Agent 生成的实现到底是否正确。</p>
+<p>这个练习使用完全虚构的交易数据与独立项目；不要把公司内部代码、数据、架构、日志或密钥上传到未获批准的
+AI 工具。</p>
+<footer>个人技术学习笔记 · 通用交易所设计示例，不代表特定公司内部实现。</footer></main></div></div><script>
+const $=id=>document.getElementById(id);
+const safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const activeTheme=safeGet("md-notes-theme");if(activeTheme)document.documentElement.dataset.theme=activeTheme;
+$("theme").onclick=()=>{const cur=document.documentElement.dataset.theme|| (matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"); const next=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=next;safeSet("md-notes-theme",next)};
+const headings=[...document.querySelectorAll("main h2")];
+function progress(){const max=document.documentElement.scrollHeight-innerHeight;$("scroll-progress").style.width=(max>0?100*scrollY/max:0)+"%";let current=headings.filter(h=>h.getBoundingClientRect().top<110).pop();document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("current",!!current&&decodeURIComponent(a.hash.slice(1))===current.id))};addEventListener("scroll",progress,{passive:true});progress();
+document.querySelectorAll(".mobile-toc nav a").forEach(a=>a.onclick=()=>document.querySelector(".mobile-toc").removeAttribute("open"));
+const trades=[{t:"03",p:100,q:2},{t:"10",p:105,q:1},{t:"21",p:98,q:3},{t:"35",p:108,q:2},{t:"52",p:103,q:1}];let n=5;
+function renderSim(){const rows=trades.slice(0,n),o=rows[0].p,h=Math.max(...rows.map(t=>t.p)),l=Math.min(...rows.map(t=>t.p)),c=rows.at(-1).p,v=rows.reduce((a,t)=>a+t.q,0),amt=rows.reduce((a,t)=>a+t.q*t.p,0);
+$("sim-metrics").innerHTML=[["Open",o],["High",h],["Low",l],["Close",c],["Volume (BTC)",v],["Turnover (USDT)",amt],["Trade Count",n]].map(([a,b])=>'<div class="metric"><small>'+a+'</small><strong>'+b+'</strong></div>').join("");
+const py=p=>195-(p-96)*13,clr=c>=o?"#16866f":"#c94f59";let grid=[96,100,104,108].map(p=>'<line x1="44" x2="475" y1="'+py(p)+'" y2="'+py(p)+'" stroke="currentColor" opacity=".13" stroke-dasharray="4 3"/><text x="35" y="'+(py(p)+4)+'" text-anchor="end" font-size="11" fill="currentColor">'+p+'</text>').join("");
+let pts=rows.map((t,i)=>(65+68*i)+','+py(t.p)).join(' ');let dots=rows.map((t,i)=>'<circle cx="'+(65+68*i)+'" cy="'+py(t.p)+'" r="5" fill="#5276a6"/><text x="'+(65+68*i)+'" y="222" text-anchor="middle" font-size="11" fill="currentColor">'+t.t+'s</text>').join("");
+$("sim-chart").innerHTML=grid+'<polyline points="'+pts+'" stroke="#5276a6" stroke-width="2" fill="none"/>'+dots+'<line x1="440" x2="440" y1="'+py(h)+'" y2="'+py(l)+'" stroke="'+clr+'" stroke-width="2"/><rect x="422" width="36" y="'+py(Math.max(o,c))+'" height="'+Math.max(2,Math.abs(o-c)*13)+'" fill="'+clr+'"/><text x="440" y="222" text-anchor="middle" font-size="11" fill="currentColor">Kline</text>';
+$("sim-prev").disabled=n===1;$("sim-next").disabled=n===5}
+$("sim-reset").onclick=()=>{n=1;renderSim()};$("sim-prev").onclick=()=>{if(n>1)n--;renderSim()};$("sim-next").onclick=()=>{if(n<5)n++;renderSim()};renderSim();
+const nf=new Intl.NumberFormat("en-US");function amp(){$("tps-value").textContent=nf.format(+$("tps").value)+" TPS";$("intervals-value").textContent=$("intervals").value;$("amplification-result").textContent=nf.format(+$("tps").value*+$("intervals").value)}$("tps").oninput=amp;$("intervals").oninput=amp;amp();
+const checks=[...document.querySelectorAll("#onboarding input[type=checkbox]")];let saved=[];try{saved=JSON.parse(safeGet("md-onboarding")||"[]")}catch{};checks.forEach((x,i)=>{x.disabled=false;x.checked=!!saved[i];x.setAttribute("aria-label",x.parentElement.textContent.trim());x.addEventListener("change",updateChecks)});
+function updateChecks(){let count=checks.filter(c=>c.checked).length;$("check-count").textContent=count+" / "+checks.length;$("check-progress").max=checks.length;$("check-progress").value=count;safeSet("md-onboarding",JSON.stringify(checks.map(c=>c.checked)))}updateChecks();
+$("copy-check").onclick=async()=>{const v=checks.map(c=>"- ["+(c.checked?"x":" ")+"] "+c.parentElement.textContent.trim()).join("\n");try{await navigator.clipboard.writeText(v);$("copy-check").textContent="已复制"}catch{ $("copy-check").textContent="无法复制，请选择清单文字" }};
+</script></body></html>
