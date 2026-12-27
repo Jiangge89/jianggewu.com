@@ -24,7 +24,7 @@ const latest = allDated.filter(entry => {
 ---
 <BaseLayout pageType="CollectionPage" title="Blog" description="Notes on software, investing, books, and a life of learning. Jiangge Wu’s personal notebook.">
   <div class="blog-home">
-    <header class="blog-hero">
+    <header class="blog-hero reveal">
       <div class="eyebrow"><span></span> THE PERSONAL NOTEBOOK</div>
       <h1>Ideas worth<br />coming back to<span class="blue-dot">.</span></h1>
       <p>Notes on building software, understanding markets, and learning along the way.</p>
@@ -32,7 +32,7 @@ const latest = allDated.filter(entry => {
       <div class="notebook-stats"><span>{articles.length} notes</span><span>In English & 中文</span><span>Always growing</span></div>
     </header>
     <Search />
-    <section class="blog-section" aria-labelledby="explore-title">
+    <section class="blog-section reveal" aria-labelledby="explore-title">
       <div class="section-label"><h2 id="explore-title">Explore by topic</h2><span>A few things I keep thinking about</span></div>
       <div class="topic-grid">{primary.map((entry, i) => (
         <a class="topic-card" href={href(entry)}>
@@ -43,11 +43,11 @@ const latest = allDated.filter(entry => {
       ))}</div>
       {others.length > 0 && <div class="other-topics"><span>Elsewhere in the notebook</span>{others.map(entry => <a href={href(entry)}>{entry.data.title} ↗</a>)}</div>}
     </section>
-    <section class="blog-section" aria-labelledby="start-title">
+    <section class="blog-section reveal" aria-labelledby="start-title">
       <div class="section-label"><h2 id="start-title">Start here</h2><span>A few paths into the notebook</span></div>
       <div class="featured-grid">{featured.map(entry => entry && <EntryCard entry={entry} />)}</div>
     </section>
-    <section class="blog-section" aria-labelledby="latest-title">
+    <section class="blog-section reveal" aria-labelledby="latest-title">
       <div class="section-label"><h2 id="latest-title">Recent notes</h2><span>From the dated entries</span></div>
       <div class="recent-list">{latest.map(entry => <EntryCard entry={entry} compact />)}</div>
     </section>

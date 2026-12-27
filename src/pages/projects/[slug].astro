@@ -153,17 +153,17 @@ const summaryItems = [
     </nav>
 
     <div class="space-y-8">
-      <section id="problem" class="scroll-mt-24">
+      <section id="problem" class="reveal scroll-mt-24">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Problem</h2>
         <ProjectText text={project.problem} bullets={project.bulletSections} />
       </section>
 
-      <section id="my-role" class="scroll-mt-24">
+      <section id="my-role" class="reveal scroll-mt-24">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">My Role</h2>
         <ProjectText text={project.role} bullets={project.bulletSections} />
       </section>
 
-      <section id="approach" class="scroll-mt-24">
+      <section id="approach" class="reveal scroll-mt-24">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Architecture / Approach</h2>
         <ProjectText text={project.approach} bullets={project.bulletSections} />
         {project.keyDesign.length > 0 && (
@@ -181,7 +181,7 @@ const summaryItems = [
       </section>
 
       {hasDiagrams && (
-        <section id="diagrams" class="scroll-mt-24">
+        <section id="diagrams" class="reveal scroll-mt-24">
           <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Architecture Diagrams</h2>
           {project.diagrams!.map((diagram) => (
             <MermaidDiagram chart={diagram.mermaid} title={diagram.title} />
@@ -190,7 +190,7 @@ const summaryItems = [
       )}
 
       {hasImages && (
-        <section id="screenshots" class="scroll-mt-24">
+        <section id="screenshots" class="reveal scroll-mt-24">
           <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Screenshots</h2>
           <div class="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
             {project.images!.map((image) => (
@@ -213,7 +213,7 @@ const summaryItems = [
         </section>
       )}
 
-      <section id="key-decisions" class="scroll-mt-24">
+      <section id="key-decisions" class="reveal scroll-mt-24">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Key Decisions</h2>
         <div class="mt-3 space-y-3">
           {project.keyDecisions.map((item) => (
@@ -225,7 +225,7 @@ const summaryItems = [
       </section>
 
       {hasChallenges && (
-        <section id="challenges" class="scroll-mt-24">
+        <section id="challenges" class="reveal scroll-mt-24">
           <details open>
             <summary class="cursor-pointer text-lg font-semibold text-surface-900 dark:text-surface-100">
               Challenges
@@ -240,12 +240,12 @@ const summaryItems = [
         </section>
       )}
 
-      <section id="result" class="scroll-mt-24">
+      <section id="result" class="reveal scroll-mt-24">
         <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Result</h2>
         <ProjectText text={project.result} bullets={project.bulletSections} />
       </section>
 
-      <section id="lessons" class="scroll-mt-24">
+      <section id="lessons" class="reveal scroll-mt-24">
         <details open>
           <summary class="cursor-pointer text-lg font-semibold text-surface-900 dark:text-surface-100">
             What I Learned
@@ -255,7 +255,7 @@ const summaryItems = [
       </section>
 
       {project.futureDirection && (
-        <section id="future-direction" class="scroll-mt-24">
+        <section id="future-direction" class="reveal scroll-mt-24">
           <h2 class="text-lg font-semibold text-surface-900 dark:text-surface-100">Future Direction</h2>
           {project.futureDiagram && (
             <MermaidDiagram chart={project.futureDiagram.mermaid} title={project.futureDiagram.title} />

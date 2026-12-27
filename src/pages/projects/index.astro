@@ -13,12 +13,14 @@ const independentProjects = projects.filter((p) => !workCompanies.includes(p.com
   description="Selected projects by Jiangge Wu — distributed systems at TikTok and Shopee, iOS apps, and independent products."
 >
   <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-    <SectionHeading as="h1"
-      title="Projects"
-      subtitle="A selection of projects that reflect my technical interests and approach to building software."
-    />
+    <div class="reveal">
+      <SectionHeading as="h1"
+        title="Projects"
+        subtitle="A selection of projects that reflect my technical interests and approach to building software."
+      />
+    </div>
 
-    <h3 class="mb-4 text-lg font-semibold text-surface-900 dark:text-surface-100">Work Projects</h3>
+    <h3 class="reveal mb-4 text-lg font-semibold text-surface-900 dark:text-surface-100">Work Projects</h3>
     <div class="grid gap-4 sm:grid-cols-2">
       {workProjects.map((project) => {
         const isTodo = project.description.startsWith('TODO');
@@ -26,7 +28,7 @@ const independentProjects = projects.filter((p) => !workCompanies.includes(p.com
           <a
             href={`/projects/${project.slug}/`}
             class:list={[
-              'group rounded-lg border p-5 transition-colors',
+              'reveal group rounded-lg border p-5 transition-colors',
               project.highlighted
                 ? 'project-card-highlighted'
                 : 'border-surface-200 bg-white hover:border-primary-300 dark:border-surface-700 dark:bg-surface-900 dark:hover:border-primary-600',
@@ -71,14 +73,14 @@ const independentProjects = projects.filter((p) => !workCompanies.includes(p.com
       })}
     </div>
 
-    <h3 class="mb-4 mt-12 text-lg font-semibold text-surface-900 dark:text-surface-100">Independent Projects</h3>
+    <h3 class="reveal mb-4 mt-12 text-lg font-semibold text-surface-900 dark:text-surface-100">Independent Projects</h3>
     <div class="grid gap-4 sm:grid-cols-2">
       {independentProjects.map((project) => {
         const isTodo = project.description.startsWith('TODO');
         return (
           <a
             href={`/projects/${project.slug}/`}
-            class="group rounded-lg border border-surface-200 bg-white p-5 transition-colors hover:border-primary-300 dark:border-surface-700 dark:bg-surface-900 dark:hover:border-primary-600"
+            class="reveal group rounded-lg border border-surface-200 bg-white p-5 transition-colors hover:border-primary-300 dark:border-surface-700 dark:bg-surface-900 dark:hover:border-primary-600"
           >
             {isTodo && (
               <span class="rounded bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
